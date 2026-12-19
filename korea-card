@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>韓國刷卡回饋紀錄</title>
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f6fa; --ink:#131a26; --muted:#5b6779;
+  --line:#d9dfe9; --navy:#101c30; --navy2:#1b2c49; --accent:#e63b2e; --teal:#0b7a6e;
+  --amber:#b96a00; --amber-bg:#fff3df; --good:#0b7a6e; --good-bg:#e2f3f0;
+  --bad:#c22e22; --bad-bg:#fdecea; --chip:#e9edf4;
+  --dbs:#d7261e; --fubon:#0a6ebd; --richart:#7a3fa0; --sinopac:#0b7a6e;
+  --shadow:0 10px 28px rgba(16,28,48,.10); --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1119; --surface:#151d2a; --surface2:#1a2434; --ink:#eef2f8; --muted:#9aa7ba;
+    --line:#2a3648; --navy:#0a1220; --navy2:#16233a; --accent:#ff5a4d; --teal:#2fc4ae;
+    --amber:#ffb454; --amber-bg:#3a2c14; --good:#2fc4ae; --good-bg:#12332e;
+    --bad:#ff8a7d; --bad-bg:#3d1c18; --chip:#223047;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  line-height:1.55; -webkit-text-size-adjust:100%;
+  padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]){min-height:44px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px 28px}
+
+/* ---------- hero / overview ---------- */
+.hero{
+  margin:14px auto 0; max-width:1120px; border-radius:22px; overflow:hidden;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 68%,#27436e 100%);
+  color:#fff; box-shadow:var(--shadow); position:relative;
+}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;
+  border:34px solid rgba(230,59,46,.35)}
+.hero-in{position:relative;z-index:1;padding:20px 18px 16px}
+.hero h1{margin:0 0 2px;font-size:1.45rem;letter-spacing:.02em}
+.hero .sub{margin:0;color:#b9c6dc;font-size:.9rem}
+.hero-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;margin-top:16px}
+.hero-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
+.hero-stat .k{font-size:.78rem;color:#aebdd4;letter-spacing:.06em}
+.hero-stat .v{font-size:1.55rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.hero-stat.big .v{font-size:2rem;color:#ffd9d4}
+.hero-stat .d{font-size:.8rem;color:#b9c6dc;font-variant-numeric:tabular-nums}
+.strategy{
+  margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;padding:12px 14px;font-size:.93rem;
+}
+.strategy b{color:#ffd9d4}
+.strategy ul{margin:6px 0 0;padding-left:1.15em}
+.strategy li{margin:2px 0}
+@media(max-width:640px){
+  .hero{margin:10px 10px 0}
+  .hero-grid{grid-template-columns:1fr 1fr}
+  .hero-stat.big{grid-column:1/-1}
+  .hero-stat .v{font-size:1.3rem}.hero-stat.big .v{font-size:1.9rem}
+}
+
+/* ---------- sections & cards ---------- */
+section{margin-top:18px;scroll-margin-top:14px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
+.sec-head h2{margin:0;font-size:1.18rem}
+.sec-head p{margin:0;color:var(--muted);font-size:.86rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:5px}
+.field .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface2);
+  font-variant-numeric:tabular-nums;
+}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.frow{grid-template-columns:1fr 1fr;gap:10px}}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  border:1.5px solid var(--line);background:var(--surface);border-radius:11px;
+  padding:10px 16px;font-weight:700;font-size:.95rem;min-height:44px;text-decoration:none;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%}
+.btn.ghost{background:var(--surface2)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:.86rem;border-radius:9px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+.switch-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1.5px solid var(--line);
+  border-radius:11px;background:var(--surface2);cursor:pointer;min-height:48px}
+.switch-row input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
+.switch-row span{font-size:.92rem}
+.switch-row small{display:block;color:var(--muted);font-size:.78rem}
+.twd-preview{font-size:.92rem;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+.twd-preview b{color:var(--ink);font-size:1.05rem}
+.alert{border-radius:11px;padding:11px 13px;font-size:.9rem;margin:0 0 12px;display:none}
+.alert.show{display:block}
+.alert.warn{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.alert.bad{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+.alert.good{background:var(--good-bg);color:var(--good);border:1px solid var(--good)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.chip-btn{border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;
+  padding:7px 14px;min-height:38px;cursor:pointer;font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
+
+/* ---------- calculator ranking ---------- */
+.rank-list{display:grid;gap:10px;margin-top:14px}
+.rank{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface2);position:relative}
+.rank.top{border-color:var(--good);background:var(--good-bg)}
+.rank.na{opacity:.55}
+.rank-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.rank-no{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;flex:none;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+.rank.top .rank-no{background:var(--good)}
+.card-dot{width:11px;height:11px;border-radius:3px;flex:none}
+.rank-name{font-weight:800}
+.rank-net{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.rank-net .n{font-size:1.22rem;font-weight:800}
+.rank-net .p{font-size:.78rem;color:var(--muted)}
+.rank-parts{margin:7px 0 0;padding-left:1.15em;font-size:.88rem;color:var(--muted)}
+.rank-parts li{margin:1px 0;font-variant-numeric:tabular-nums}
+.rank-parts .warn-li{color:var(--amber);font-weight:700}
+.reco{font-size:1rem;font-weight:800;margin:14px 0 0}
+.reco b{color:var(--good)}
+
+/* ---------- caps ---------- */
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cap{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--surface2)}
+.cap h3{margin:0 0 2px;font-size:.98rem;display:flex;align-items:center;gap:8px}
+.cap .period{font-size:.78rem;color:var(--muted)}
+.cap .remain{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 0}
+.cap .detail{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:99px;background:var(--chip);overflow:hidden;margin:9px 0 4px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.bar i.hot{background:var(--accent)}
+.pips{display:flex;gap:6px;margin:9px 0 4px}
+.pip{width:30px;height:12px;border-radius:99px;background:var(--chip)}
+.pip.on{background:var(--accent)}
+
+/* ---------- per-card summary ---------- */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sum{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--surface2)}
+.sum h3{margin:0;font-size:.98rem;display:flex;align-items:center;gap:8px}
+.sum dl{margin:9px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.88rem}
+.sum dt{color:var(--muted)}
+.sum dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- records ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:2 1 160px}.toolbar select{flex:1 1 140px}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px;
+  font-weight:800;font-variant-numeric:tabular-nums}
+.day-head span{color:var(--muted);font-weight:600;font-size:.85rem}
+.rec{border:1.5px solid var(--line);border-left:6px solid var(--chip);border-radius:14px;
+  padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.rec-top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.rec-store{font-weight:800;font-size:1.02rem}
+.rec-amt{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.rec-amt .krw{font-weight:800;font-size:1.05rem}
+.rec-amt .twd{color:var(--muted);font-size:.83rem}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 0}
+.tag{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.tag.reward{background:var(--good-bg);color:var(--good)}
+.tag.fee{background:var(--amber-bg);color:var(--amber)}
+.tag.net{background:var(--navy);color:#fff}
+@media(prefers-color-scheme:dark){.tag.net{background:#2c3f5f}}
+.rec-parts{margin:7px 0 0;padding-left:1.15em;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rec-warn{margin:7px 0 0;font-size:.86rem;color:var(--amber);font-weight:700}
+.rec-note{margin:6px 0 0;font-size:.86rem;color:var(--muted)}
+.rec-actions{display:flex;gap:8px;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:30px 14px;border:1.5px dashed var(--line);border-radius:14px}
+.empty b{color:var(--ink);display:block;font-size:1.02rem;margin-bottom:4px}
+
+/* ---------- misc ---------- */
+details.card{padding:0}
+details.card summary{cursor:pointer;font-weight:800;padding:15px 16px;min-height:48px;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"＋";float:right;color:var(--muted)}
+details.card[open] summary::after{content:"－"}
+.details-in{padding:0 16px 16px}
+.rules{font-size:.9rem}
+.rules h3{margin:14px 0 4px;font-size:.98rem}
+.rules ul{margin:4px 0;padding-left:1.2em}
+.rules li{margin:3px 0}
+.note-box{background:var(--amber-bg);border:1px solid var(--amber);color:var(--amber);
+  border-radius:11px;padding:11px 13px;font-size:.9rem;margin-bottom:12px}
+.note-box b{font-weight:800}
+.steps{margin:6px 0;padding-left:1.3em;font-size:.92rem}
+.steps li{margin:4px 0}
+code{background:var(--chip);border-radius:5px;padding:1px 6px;font-size:.86em}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);z-index:50;
+  bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--navy);color:#fff;border-radius:999px;padding:11px 20px;font-weight:700;
+  opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;font-size:.92rem}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--line);display:flex;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bottomnav a{flex:1;text-align:center;padding:11px 2px 9px;color:var(--muted);text-decoration:none;
+  font-size:.82rem;font-weight:700;min-height:48px}
+.bottomnav a:active{color:var(--accent)}
+@media(min-width:861px){.bottomnav{display:none}body{padding-bottom:20px}}
+.foot{color:var(--muted);font-size:.82rem;text-align:center;margin-top:22px;padding:0 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1>韓國刷卡回饋紀錄</h1>
+    <p class="sub">釜山行逐筆記帳 · 回饋、上限、下一筆刷哪張一次看清</p>
+    <div class="hero-grid">
+      <div class="hero-stat big"><div class="k">預估淨回饋（扣海外手續費）</div><div class="v" id="ovNet">NT$0</div><div class="d" id="ovNetRate">尚無紀錄</div></div>
+      <div class="hero-stat"><div class="k">累積消費</div><div class="v" id="ovSpend">NT$0</div><div class="d" id="ovSpendKrw">₩0 · 0 筆</div></div>
+      <div class="hero-stat"><div class="k">預估回饋 / 手續費</div><div class="v" id="ovReward">NT$0</div><div class="d" id="ovFee">手續費 NT$0</div></div>
+    </div>
+    <div class="strategy">
+      <b>一句話策略：</b>每天最高那餐與湊星願集刷的 3 筆給星展，其他大額刷富邦 J 卡、小額刷星展；全程實體卡為主，不用 LINE Pay。
+      <ul>
+        <li>富邦 J 卡加碼門檻：單筆入帳滿 NT$1,000，韓元抓 <b>₩42,000 以上</b>留 JCB 請款日匯率緩衝。</li>
+        <li>星願集刷門檻：單筆滿 NT$888，韓元抓 <b>₩37,000 以上</b>；目前進度 <b id="starProgressTop">2/5</b>，還差 <b id="starNeedTop">3</b> 筆成組。</li>
+        <li>百貨／商場裡的餐廳 MCC 多半掛百貨，<b>不算餐飲</b>，拿不到星展海外餐飲 +10%；最高那餐挑獨立店面。</li>
+        <li>結帳選<b>韓元（KRW）</b>，不要選台幣 DCC。</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 下一筆刷哪張 -->
+  <section id="calc">
+    <div class="sec-head"><h2>下一筆刷哪張</h2><p>依目前已用上限即時排名</p></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="field">
+          <label for="calcKrw">金額（韓元 ₩）</label>
+          <input type="number" id="calcKrw" inputmode="numeric" min="0" step="100" value="50000">
+          <div class="twd-preview" id="calcTwdPreview"></div>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip-btn" data-amt="10000">₩10,000</button>
+          <button type="button" class="chip-btn" data-amt="37000">₩37,000 星願門檻</button>
+          <button type="button" class="chip-btn" data-amt="42000">₩42,000 J卡門檻</button>
+          <button type="button" class="chip-btn" data-amt="100000">₩100,000</button>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="calcCategory">類別</label>
+            <select id="calcCategory">
+              <option value="dining">餐飲</option>
+              <option value="shopping" selected>購物</option>
+              <option value="transport">交通</option>
+              <option value="convenience">便利商店</option>
+              <option value="medical">醫療／繳費</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="calcPay">付款方式</label>
+            <select id="calcPay">
+              <option value="physical" selected>實體卡</option>
+              <option value="apple">Apple Pay</option>
+              <option value="samsung">Samsung Pay</option>
+              <option value="taipay">台新 Pay+</option>
+              <option value="linepay">LINE Pay</option>
+              <option value="othere">其他電子支付</option>
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="calcDate">日期</label>
+            <input type="date" id="calcDate">
+          </div>
+          <div class="field">
+            <label for="calcStore">店家（選填）</label>
+            <input type="text" id="calcStore" placeholder="例：GS25、DAISO">
+          </div>
+        </div>
+        <label class="switch-row">
+          <input type="checkbox" id="calcKorea" checked>
+          <span>韓國實體店面<small>線上消費取消勾選，加碼多半拿不到</small></span>
+        </label>
+      </div>
+      <div class="card">
+        <p class="reco" id="calcReco" data-dynamic></p>
+        <div class="rank-list" id="calcRank" data-dynamic></div>
+        <p class="hint" style="color:var(--muted);font-size:.82rem;margin:12px 0 0">
+          排名以「預估回饋 − 海外手續費 1.5%」計算；星願集刷 +2% 要集滿 5 筆才成立，試算先以成組估算並另註未成組金額。點數以 1 點 = NT$1 估算，以銀行入帳為準。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 記一筆 -->
+  <section id="add">
+    <div class="sec-head"><h2 id="formTitle">記一筆</h2><p>刷完馬上記，上限才不會算錯</p></div>
+    <form class="card" id="recForm" autocomplete="off">
+      <div class="alert bad" id="formWarn"></div>
+      <div class="frow">
+        <div class="field">
+          <label for="fDate">日期</label>
+          <input type="date" id="fDate" required>
+        </div>
+        <div class="field">
+          <label for="fStore">店家</label>
+          <input type="text" id="fStore" placeholder="例：豬肉湯飯、GS25" required>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label for="fKrw">韓元金額 ₩</label>
+          <input type="number" id="fKrw" inputmode="numeric" min="0" step="10" placeholder="37000" required>
+          <div class="twd-preview" id="fTwdPreview"></div>
+        </div>
+        <div class="field">
+          <label for="fTwdActual">實際入帳台幣（選填）</label>
+          <input type="number" id="fTwdActual" inputmode="decimal" min="0" step="1" placeholder="看到帳單再填，覆寫換算">
+          <div class="hint">JCB 用請款日匯率，入帳後填實際金額最準。</div>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label for="fCategory">類別</label>
+          <select id="fCategory">
+            <option value="dining">餐飲</option>
+            <option value="shopping" selected>購物</option>
+            <option value="transport">交通</option>
+            <option value="convenience">便利商店</option>
+            <option value="medical">醫療／繳費</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fCard">卡片</label>
+          <select id="fCard">
+            <option value="dbs">星展 eco</option>
+            <option value="fubon">富邦 J Points</option>
+            <option value="richart">台新 Richart</option>
+            <option value="sinopac">永豐 DAWHO 大大</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fPay">付款方式</label>
+        <select id="fPay">
+          <option value="physical" selected>實體卡</option>
+          <option value="apple">Apple Pay</option>
+          <option value="samsung">Samsung Pay</option>
+          <option value="taipay">台新 Pay+</option>
+          <option value="linepay">LINE Pay</option>
+          <option value="othere">其他電子支付</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="switch-row">
+          <input type="checkbox" id="fKorea" checked>
+          <span>韓國實體店面<small>星展韓國加碼、富邦實體加碼都要勾</small></span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="fNote">備註（選填）</label>
+        <textarea id="fNote" placeholder="例：百貨美食街、幫朋友代買…"></textarea>
+      </div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary" id="submitBtn" style="flex:2">加入紀錄</button>
+        <button type="button" class="btn ghost" id="cancelEditBtn" style="display:none;flex:1">取消編輯</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 上限 -->
+  <section id="caps">
+    <div class="sec-head"><h2>加碼上限還剩多少</h2><p id="capsPeriod" data-dynamic></p></div>
+    <div class="cap-grid" id="capGrid" data-dynamic></div>
+  </section>
+
+  <!-- 各卡累積 -->
+  <section id="bycard">
+    <div class="sec-head"><h2>各卡累積</h2></div>
+    <div class="sum-grid" id="sumGrid" data-dynamic></div>
+  </section>
+
+  <!-- 紀錄 -->
+  <section id="records">
+    <div class="sec-head"><h2>消費紀錄</h2><p id="recCount" data-dynamic></p></div>
+    <div class="alert warn" id="richartWarn" data-dynamic></div>
+    <div class="toolbar">
+      <input type="text" id="searchBox" placeholder="搜尋店家或備註">
+      <select id="filterCard" aria-label="依卡片篩選">
+        <option value="">全部卡片</option>
+        <option value="dbs">星展 eco</option>
+        <option value="fubon">富邦 J Points</option>
+        <option value="richart">台新 Richart</option>
+        <option value="sinopac">永豐 DAWHO 大大</option>
+      </select>
+    </div>
+    <div id="recordList" data-dynamic></div>
+  </section>
+
+  <!-- 規則速查 -->
+  <section id="rules">
+    <details class="card">
+      <summary>回饋規則速查（2026-12 查證）</summary>
+      <div class="details-in rules">
+        <h3>星展 eco（已登錄海外餐飲、星願集刷）</h3>
+        <ul>
+          <li>基本 1% 無上限。韓國實體店面用實體卡／Apple Pay／Samsung Pay 加碼 4%（合計 5%），加碼上限 600 點／月，約刷滿 NT$15,000 用完；LINE Pay／線上只有基本 1%。</li>
+          <li>海外餐飲：每日最高一筆餐飲額外 +10%，單日上限 NT$300、每月 NT$1,000。以 MCC 認定（5811、5812、5814、5462），百貨公司裡的餐廳不算。</li>
+          <li>星願集刷：每集滿 5 筆單筆滿 NT$888 的一般消費，該 5 筆各 +2%，每月上限 NT$500。出發前已累積 2 筆（金額未記入，其 2% 不列入本頁總額），本頁新增的合格交易接續計入。</li>
+          <li>排除項目：醫療院所費用、醫指付、電信資費、水電瓦斯、學雜費、停車費等，不算星願合格交易、也不算基本 1%，刷星展是 0 回饋。</li>
+        </ul>
+        <h3>富邦 J Points（JCB，已登錄 Q4 日韓泰加碼）</h3>
+        <ul>
+          <li>日韓泰基本 3% 無上限；韓國實體面對面單筆滿 NT$1,000 加碼 3%（合計 6%），加碼上限 NT$1,000／季；線上／電子支付無加碼。</li>
+          <li>JCB 以請款日匯率結算（消費後約 2–7 天），簡訊台幣金額只是預估；想拿加碼，韓元抓 ₩42,000 以上留緩衝。</li>
+        </ul>
+        <h3>台新 Richart（已設自動扣繳）</h3>
+        <ul>
+          <li>玩旅刷海外 3.3%（LINE Pay 不算）；台新 Pay+ 於 GS25、DAISO 等合作通路切「Pay著刷」3.8% 且免海外手續費。</li>
+          <li>玩旅刷與 Pay著刷同日只能選一方案，同一天兩種都用會跳警告。</li>
+        </ul>
+        <h3>永豐 DAWHO 大大</h3>
+        <ul><li>海外基本 2%，無加碼，備用卡。</li></ul>
+        <h3>共通</h3>
+        <ul>
+          <li>海外手續費 1.5%（台新 Pay+ 合格交易除外），淨回饋已扣除。</li>
+          <li>結帳選韓元，不要選台幣 DCC。點數以 1 點 = NT$1 估算，實際以銀行入帳為準。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- 設定與備份 -->
+  <section id="settings">
+    <div class="sec-head"><h2>設定、備份與 GitHub</h2></div>
+    <div class="card">
+      <div class="note-box">
+        <b>GitHub 靜態版沒有跨裝置同步：</b>紀錄與設定存在這台裝置這個瀏覽器的 localStorage，換手機、換瀏覽器或清瀏覽資料就不見。重要時先匯出 JSON 備份，換裝置再匯入（合併去重、不覆寫既有紀錄）。
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label for="setRate">匯率（1 韓元 = ? 台幣）</label>
+          <input type="number" id="setRate" step="0.00001" min="0">
+          <div class="hint">預設 0.02464。實際入帳金額填在紀錄裡會覆寫換算。</div>
+        </div>
+        <div class="field">
+          <label for="setPrior">星願集刷出發前已累積筆數</label>
+          <input type="number" id="setPrior" step="1" min="0" max="4">
+          <div class="hint">目前 2 筆（進度 2/5）。這幾筆金額未記入，其 2% 不列入總額。</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="switch-row"><input type="checkbox" id="setDining"><span>星展海外餐飲已登錄<small>關閉後餐飲 +10% 不列入估算</small></span></label>
+      </div>
+      <div class="field">
+        <label class="switch-row"><input type="checkbox" id="setStar"><span>星展星願集刷已登錄<small>關閉後集刷 +2% 不列入估算</small></span></label>
+      </div>
+      <div class="field">
+        <label class="switch-row"><input type="checkbox" id="setFubon"><span>富邦 Q4 日韓泰加碼已登錄<small>關閉後富邦加碼 3% 不列入估算</small></span></label>
+      </div>
+      <div class="btnrow" style="margin-top:6px">
+        <button type="button" class="btn ghost" id="exportBtn">匯出 JSON 備份</button>
+        <button type="button" class="btn ghost" id="importBtn">匯入 JSON（合併）</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button type="button" class="btn" id="downloadHtmlBtn">下載 index.html（放 GitHub 用）</button>
+        <button type="button" class="btn danger" id="clearBtn">清除全部紀錄</button>
+      </div>
+      <h3 style="margin:18px 0 4px">放到 GitHub Pages</h3>
+      <ol class="steps">
+        <li>按上面的「下載 index.html」，得到單一自包含檔案（無外部字型、圖片、CDN，離線也能開）。</li>
+        <li>在 GitHub 建一個 repo（例如 <code>korea-card</code>），把 <code>index.html</code> 上傳到 repo 根目錄。</li>
+        <li>repo 的 Settings → Pages → Source 選 <code>Deploy from a branch</code>，Branch 選 <code>main</code> / <code>(root)</code>，存檔。</li>
+        <li>等一兩分鐘，用 <code>https://你的帳號.github.io/korea-card/</code> 開啟；手機加入主畫面就很好用。</li>
+        <li>repo 就算公開，別人看到的也只是空白頁面——你的紀錄只存在你自己瀏覽器的 localStorage，不會上傳到 GitHub。</li>
+      </ol>
+    </div>
+  </section>
+
+  <p class="foot">回饋為依 2026-12 查證規則的估算，點數 1 點 = NT$1，實際以各銀行入帳與活動條款為準。</p>
+</main>
+
+<nav class="bottomnav" aria-label="快速導覽">
+  <a href="#calc">下一筆</a>
+  <a href="#add">記一筆</a>
+  <a href="#caps">上限</a>
+  <a href="#records">紀錄</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var LS_KEY = "korea-card-rewards-v1";
+var CARDS = {
+  dbs:     {name:"星展 eco",        color:"var(--dbs)"},
+  fubon:   {name:"富邦 J Points",   color:"var(--fubon)"},
+  richart: {name:"台新 Richart",    color:"var(--richart)"},
+  sinopac: {name:"永豐 DAWHO 大大", color:"var(--sinopac)"}
+};
+var CATS = {dining:"餐飲",shopping:"購物",transport:"交通",convenience:"便利商店",medical:"醫療／繳費",other:"其他"};
+var PAYS = {physical:"實體卡",apple:"Apple Pay",samsung:"Samsung Pay",taipay:"台新 Pay+",linepay:"LINE Pay",othere:"其他電子支付"};
+var DEFAULT_SETTINGS = {rate:0.02464, priorStar:2, dining:true, star:true, fubonBonus:true};
+
+var state = load();
+var editingId = null;
+var deleteArmId = null;
+var clearArmed = false;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      return {
+        settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings||{}),
+        records: Array.isArray(parsed.records) ? parsed.records : []
+      };
+    }
+  }catch(e){}
+  return {settings:Object.assign({},DEFAULT_SETTINGS), records:[]};
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtNT(n){ return "NT$" + Math.round(n).toLocaleString("zh-TW"); }
+function fmtKRW(n){ return "₩" + Math.round(n).toLocaleString("zh-TW"); }
+function fmtPct(n){ return (Math.round(n*10)/10).toString().replace(/\.0$/,"") + "%"; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function monthKey(dateStr){ return (dateStr||"").slice(0,7); }
+function quarterKey(dateStr){
+  var m = parseInt((dateStr||"").slice(5,7),10)||1;
+  return (dateStr||"").slice(0,4)+"-Q"+(Math.ceil(m/3));
+}
+function twdOf(rec){
+  if(rec.twdActual!=null && rec.twdActual!=="" && isFinite(rec.twdActual)) return Number(rec.twdActual);
+  return Number(rec.krw||0) * state.settings.rate;
+}
+function isTaipayEligible(rec){
+  if(rec.card!=="richart" || rec.pay!=="taipay") return false;
+  if(rec.category==="convenience" || rec.category==="shopping") return true;
+  return /gs\s?25|daiso|大創/i.test(rec.store||"");
+}
+function richartMode(rec){
+  if(rec.card!=="richart") return null;
+  if(rec.pay==="taipay") return "pay";
+  if(rec.pay==="linepay") return null;
+  return "travel";
+}
+function starEligible(rec, twd){
+  return state.settings.star && rec.card==="dbs" && rec.category!=="medical" && twd>=888;
+}
+function diningEligible(rec){
+  return state.settings.dining && rec.card==="dbs" && rec.category==="dining" &&
+    rec.korea && (rec.pay==="physical"||rec.pay==="apple"||rec.pay==="samsung");
+}
+
+/* ---------- core computation ---------- */
+function computeAll(){
+  var s = state.settings;
+  var sorted = state.records.slice().sort(function(a,b){
+    if(a.date!==b.date) return a.date<b.date?-1:1;
+    return (a.createdAt||0)-(b.createdAt||0);
+  });
+  // daily dining winner (highest TWD among eligible DBS dining that day)
+  var winnerByDate = {};
+  sorted.forEach(function(rec){
+    if(!diningEligible(rec)) return;
+    var t = twdOf(rec), cur = winnerByDate[rec.date];
+    if(!cur || t > cur.twd) winnerByDate[rec.date] = {id:rec.id, twd:t};
+  });
+  // star-wish groups (prior phantom transactions count toward first group)
+  var eligible = sorted.filter(function(rec){ return starEligible(rec, twdOf(rec)); });
+  var prior = Math.max(0, Math.min(4, parseInt(s.priorStar,10)||0));
+  var totalStar = prior + eligible.length;
+  var completedGroups = Math.floor(totalStar/5);
+  var starDone = {};
+  eligible.forEach(function(rec,i){
+    var pos = prior + i;
+    if(Math.floor(pos/5) < completedGroups) starDone[rec.id] = true;
+  });
+  // cap pools
+  var pools = {dbsKorea:{}, dbsDining:{}, fubon:{}, star:{}};
+  function take(pool, key, cap, want){
+    var used = pool[key]||0;
+    var got = Math.max(0, Math.min(want, cap-used));
+    pool[key] = used + got;
+    return got;
+  }
+  var results = {};
+  sorted.forEach(function(rec){
+    var twd = twdOf(rec);
+    var parts = [], warnings = [], reward = 0;
+    var fee = twd * 0.015;
+    function add(label, amount){ parts.push({label:label, amount:amount}); reward += amount; }
+
+    if(rec.card==="dbs"){
+      if(rec.category==="medical"){
+        add("醫療／繳費排除項目，星展 0 回饋", 0);
+        warnings.push("醫療院所、醫指付、電信資費、水電瓦斯、學雜費、停車費等排除：不算星願集刷、也不算基本 1%。");
+      }else{
+        add("基本 1%", twd*0.01);
+        if(rec.korea && (rec.pay==="physical"||rec.pay==="apple"||rec.pay==="samsung")){
+          var want = twd*0.04;
+          var got = take(pools.dbsKorea, monthKey(rec.date), 600, want);
+          add("韓國實體加碼 4%（月上限 600 點）", got);
+          if(got < want-0.5) warnings.push("星展韓國加碼月上限 600 點已用完或不足，這筆加碼被截斷。");
+        }else if(rec.pay==="linepay" || rec.pay==="othere" || rec.pay==="taipay"){
+          warnings.push("電子支付／線上只有基本 1%，沒有韓國實體加碼 4%。");
+        }else if(!rec.korea){
+          warnings.push("非韓國實體店面，沒有韓國加碼 4%。");
+        }
+        if(diningEligible(rec)){
+          if(winnerByDate[rec.date] && winnerByDate[rec.date].id===rec.id){
+            var dwant = Math.min(twd*0.10, 300);
+            var dgot = take(pools.dbsDining, monthKey(rec.date), 1000, dwant);
+            add("海外餐飲每日最高一筆 +10%（單日上限 NT$300）", dgot);
+            if(dgot < dwant-0.5) warnings.push("星展海外餐飲月上限 NT$1,000 已用完或不足。");
+          }else{
+            warnings.push("當日已有金額更高的星展餐飲，這筆不是每日最高一筆，沒有餐飲 +10%。");
+          }
+        }else if(rec.category==="dining" && s.dining){
+          warnings.push("餐飲 +10% 要韓國實體店面刷實體卡／Apple Pay／Samsung Pay，且 MCC 為餐飲（百貨美食街不算）。");
+        }
+        if(starEligible(rec,twd)){
+          if(starDone[rec.id]){
+            var swant = twd*0.02;
+            var sgot = take(pools.star, monthKey(rec.date), 500, swant);
+            add("星願集刷成組 +2%（月上限 NT$500）", sgot);
+            if(sgot < swant-0.5) warnings.push("星願集刷月上限 NT$500 已用完或不足。");
+          }else{
+            warnings.push("星願集刷合格交易（滿 NT$888），集滿 5 筆成組後這筆才有 +2%。");
+          }
+        }
+      }
+    }else if(rec.card==="fubon"){
+      add("日韓泰基本 3%", twd*0.03);
+      if(s.fubonBonus && rec.korea && rec.pay==="physical" && twd>=1000){
+        var fwant = twd*0.03;
+        var fgot = take(pools.fubon, quarterKey(rec.date), 1000, fwant);
+        add("實體單筆滿 NT$1,000 加碼 3%（季上限 NT$1,000）", fgot);
+        if(fgot < fwant-0.5) warnings.push("富邦加碼季上限 NT$1,000 已用完或不足。");
+        if(Number(rec.krw||0) < 42000 && (rec.twdActual==null||rec.twdActual===""))
+          warnings.push("韓元未達 ₩42,000，JCB 請款日匯率若下滑，入帳可能掉到 NT$1,000 以下、加碼整筆消失；填實際入帳金額後以實際為準。");
+      }else if(s.fubonBonus && rec.korea && rec.pay==="physical" && twd<1000){
+        warnings.push("未達單筆 NT$1,000，沒有加碼 3%（韓元抓 ₩42,000 以上較保險）。");
+      }else if(rec.pay!=="physical"){
+        warnings.push("富邦加碼以實體卡面對面估算，電子支付／線上無加碼。");
+      }
+    }else if(rec.card==="richart"){
+      if(rec.pay==="taipay"){
+        if(isTaipayEligible(rec)){
+          add("台新 Pay+ Pay著刷 3.8%（免海外手續費）", twd*0.038);
+          fee = 0;
+        }else{
+          add("台新 Pay+ 非合作通路，估算不列入回饋", 0);
+          warnings.push("Pay著刷 3.8% 限 GS25、DAISO 等合作通路；類別或店家看起來不符合，請確認通路。");
+        }
+      }else if(rec.pay==="linepay"){
+        add("LINE Pay 不算玩旅刷，估算 0 回饋", 0);
+        warnings.push("Richart 玩旅刷排除 LINE Pay，這筆估算沒有回饋。");
+      }else{
+        add("玩旅刷海外 3.3%", twd*0.033);
+      }
+    }else if(rec.card==="sinopac"){
+      add("海外基本 2%", twd*0.02);
+    }
+    if(rec.pay==="taipay" && rec.card!=="richart")
+      warnings.push("台新 Pay+ 只能搭配 Richart，這筆付款方式與卡片對不上，請確認。");
+
+    results[rec.id] = {
+      twd:twd, reward:reward, fee:fee, net:reward-fee,
+      parts:parts, warnings:warnings,
+      starEligible:starEligible(rec,twd),
+      diningWinner: !!(winnerByDate[rec.date] && winnerByDate[rec.date].id===rec.id)
+    };
+  });
+  // Richart same-day mode conflicts
+  var modesByDate = {};
+  sorted.forEach(function(rec){
+    var m = richartMode(rec);
+    if(!m) return;
+    modesByDate[rec.date] = modesByDate[rec.date]||{};
+    modesByDate[rec.date][m] = true;
+  });
+  var conflictDates = Object.keys(modesByDate).filter(function(d){
+    return modesByDate[d].pay && modesByDate[d].travel;
+  });
+  return {
+    sorted:sorted, results:results, pools:pools,
+    winnerByDate:winnerByDate,
+    star:{prior:prior, eligibleCount:eligible.length, total:totalStar,
+          completedGroups:completedGroups, inGroup:totalStar%5,
+          need:(5-(totalStar%5))%5},
+    conflictDates:conflictDates
+  };
+}
+
+/* ---------- overview / caps / per-card ---------- */
+function focusPeriod(comp){
+  var ref = comp.sorted.length ? comp.sorted[comp.sorted.length-1].date : todayStr();
+  return {month:monthKey(ref), quarter:quarterKey(ref)};
+}
+function renderOverview(comp){
+  var spend=0, krw=0, reward=0, fee=0;
+  comp.sorted.forEach(function(rec){
+    var r = comp.results[rec.id];
+    spend+=r.twd; krw+=Number(rec.krw||0); reward+=r.reward; fee+=r.fee;
+  });
+  var net = reward-fee;
+  $("ovNet").textContent = fmtNT(net);
+  $("ovNetRate").textContent = comp.sorted.length
+    ? "淨回饋率 " + fmtPct(spend?net/spend*100:0) + " · " + comp.sorted.length + " 筆"
+    : "尚無紀錄，先記第一筆";
+  $("ovSpend").textContent = fmtNT(spend);
+  $("ovSpendKrw").textContent = fmtKRW(krw) + " · " + comp.sorted.length + " 筆";
+  $("ovReward").textContent = fmtNT(reward);
+  $("ovFee").textContent = "海外手續費 " + fmtNT(fee);
+  $("starProgressTop").textContent = comp.star.inGroup + "/5";
+  $("starNeedTop").textContent = comp.star.need===0 ? "0（已成組，下一組重新集）" : comp.star.need;
+}
+function capCard(title, color, period, remainText, used, cap, detail){
+  var pct = cap? Math.min(100, used/cap*100):0;
+  return '<div class="cap"><h3><span class="card-dot" style="background:'+color+'"></span>'+esc(title)+'</h3>'
+    + '<div class="period">'+esc(period)+'</div>'
+    + '<div class="remain">'+esc(remainText)+'</div>'
+    + '<div class="bar"><i class="'+(pct>=85?"hot":"")+'" style="width:'+pct+'%"></i></div>'
+    + '<div class="detail">'+detail+'</div></div>';
+}
+function renderCaps(comp){
+  var fp = focusPeriod(comp);
+  $("capsPeriod").textContent = "以 " + fp.month + "（" + fp.quarter + "）計算";
+  var dbsUsed = comp.pools.dbsKorea[fp.month]||0;
+  var dbsRemain = Math.max(0, 600-dbsUsed);
+  var dineUsed = comp.pools.dbsDining[fp.month]||0;
+  var dineRemain = Math.max(0, 1000-dineUsed);
+  var fubUsed = comp.pools.fubon[fp.quarter]||0;
+  var fubRemain = Math.max(0, 1000-fubUsed);
+  var starUsed = comp.pools.star[fp.month]||0;
+  var starRemain = Math.max(0, 500-starUsed);
+  var pips = "";
+  for(var i=0;i<5;i++) pips += '<span class="pip'+(i<comp.star.inGroup?" on":"")+'"></span>';
+  var starDetail = "出發前已累積 " + comp.star.prior + " 筆 + 本頁合格 " + comp.star.eligibleCount
+    + " 筆，已成組 " + comp.star.completedGroups + " 組"
+    + (comp.star.need>0 ? "，還差 <b>"+comp.star.need+" 筆</b>滿 NT$888（韓元 ₩37,000 以上）成組。"
+                        : "，下一組重新集 5 筆。")
+    + "<br>本月集刷回饋已用 " + fmtNT(starUsed) + " / NT$500，剩 " + fmtNT(starRemain) + "。";
+  $("capGrid").innerHTML =
+    capCard("星展韓國實體加碼 4%", "var(--dbs)", fp.month+" · 月上限 600 點",
+      "剩 "+Math.round(dbsRemain)+" 點", dbsUsed, 600,
+      "已用 "+Math.round(dbsUsed)+" 點，還能刷約 <b>"+fmtNT(dbsRemain/0.04)+"</b> 用完加碼；用完後星展只剩基本 1%（餐飲、集刷另計）。")
+    + capCard("星展海外餐飲 +10%", "var(--dbs)", fp.month+" · 每日最高一筆，單日 NT$300／月 NT$1,000",
+      "剩 "+fmtNT(dineRemain), dineUsed, 1000,
+      "已用 "+fmtNT(dineUsed)+"。每天挑金額最高、獨立店面的那餐刷星展，百貨美食街不算餐飲。")
+    + '<div class="cap"><h3><span class="card-dot" style="background:var(--dbs)"></span>星展星願集刷 +2%</h3>'
+      + '<div class="period">每 5 筆滿 NT$888 成組 · 月上限 NT$500</div>'
+      + '<div class="remain">進度 '+comp.star.inGroup+'/5</div>'
+      + '<div class="pips">'+pips+'</div>'
+      + '<div class="detail">'+starDetail+'</div></div>'
+    + capCard("富邦 J 卡實體加碼 3%", "var(--fubon)", fp.quarter+" · 季上限 NT$1,000",
+      "剩 "+fmtNT(fubRemain), fubUsed, 1000,
+      "已用 "+fmtNT(fubUsed)+"，還能刷約 <b>"+fmtNT(fubRemain/0.03)+"</b> 用完加碼（每筆入帳須滿 NT$1,000，韓元 ₩42,000 以上）。")
+    + capCard("台新 Richart", "var(--richart)", "玩旅刷 3.3%／Pay著刷 3.8%",
+      "無上限", 0, 0,
+      "星展加碼用完後的小額備選；GS25、DAISO 用台新 Pay+ 切 Pay著刷 3.8% 免手續費。同日兩種方案只能選一。")
+    + capCard("永豐 DAWHO 大大", "var(--sinopac)", "海外基本 2%",
+      "無上限", 0, 0, "備用卡，其他卡上限都用完或不適用時再刷。");
+}
+function renderByCard(comp){
+  var agg = {};
+  Object.keys(CARDS).forEach(function(k){ agg[k]={n:0,spend:0,reward:0,fee:0}; });
+  comp.sorted.forEach(function(rec){
+    var r = comp.results[rec.id], a = agg[rec.card];
+    if(!a) return;
+    a.n++; a.spend+=r.twd; a.reward+=r.reward; a.fee+=r.fee;
+  });
+  $("sumGrid").innerHTML = Object.keys(CARDS).map(function(k){
+    var a = agg[k];
+    return '<div class="sum"><h3><span class="card-dot" style="background:'+CARDS[k].color+'"></span>'+CARDS[k].name+'</h3>'
+      + '<dl><dt>筆數</dt><dd>'+a.n+' 筆</dd>'
+      + '<dt>累積消費</dt><dd>'+fmtNT(a.spend)+'</dd>'
+      + '<dt>預估回饋</dt><dd>'+fmtNT(a.reward)+'</dd>'
+      + '<dt>手續費</dt><dd>−'+fmtNT(a.fee)+'</dd>'
+      + '<dt>淨回饋</dt><dd>'+fmtNT(a.reward-a.fee)+'</dd></dl></div>';
+  }).join("");
+}
+
+/* ---------- records list ---------- */
+function renderRecords(comp){
+  var q = ($("searchBox").value||"").trim().toLowerCase();
+  var fc = $("filterCard").value;
+  var list = comp.sorted.slice().reverse().filter(function(rec){
+    if(fc && rec.card!==fc) return false;
+    if(q && (rec.store+" "+(rec.note||"")).toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  $("recCount").textContent = comp.sorted.length ? "共 "+comp.sorted.length+" 筆" : "";
+  var warn = $("richartWarn");
+  if(comp.conflictDates.length){
+    warn.textContent = "注意：" + comp.conflictDates.join("、") + " 同一天同時用了 Richart 玩旅刷與 Pay著刷，同日只能選一方案，其中一種的回饋可能不成立，請確認當天切換的是哪個方案。";
+    warn.className = "alert warn show";
+  }else{
+    warn.className = "alert warn"; warn.textContent = "";
+  }
+  if(!comp.sorted.length){
+    $("recordList").innerHTML = '<div class="empty"><b>還沒有紀錄</b>刷完第一筆就記下來，總覽、上限與下一筆建議會即時更新。</div>';
+    return;
+  }
+  if(!list.length){
+    $("recordList").innerHTML = '<div class="empty"><b>找不到符合的紀錄</b>換個關鍵字或卡片篩選試試。</div>';
+    return;
+  }
+  var html = "", curDate = null;
+  var dayTotals = {};
+  list.forEach(function(rec){
+    var r = comp.results[rec.id];
+    dayTotals[rec.date] = dayTotals[rec.date]||{spend:0,net:0};
+    dayTotals[rec.date].spend += r.twd; dayTotals[rec.date].net += r.net;
+  });
+  list.forEach(function(rec){
+    var r = comp.results[rec.id];
+    if(rec.date!==curDate){
+      curDate = rec.date;
+      var dt = dayTotals[curDate];
+      html += '<div class="day-head">'+esc(curDate)+'<span>當日消費 '+fmtNT(dt.spend)+' · 淨回饋 '+fmtNT(dt.net)+'</span></div>';
+    }
+    var actual = (rec.twdActual!=null && rec.twdActual!=="");
+    html += '<article class="rec" style="border-left-color:'+CARDS[rec.card].color+'">'
+      + '<div class="rec-top"><span class="card-dot" style="background:'+CARDS[rec.card].color+'"></span>'
+      + '<span class="rec-store">'+esc(rec.store)+'</span>'
+      + '<span class="rec-amt"><span class="krw">'+fmtKRW(rec.krw)+'</span><br><span class="twd">'
+      + (actual ? "入帳 " : "約 ") + fmtNT(r.twd) + '</span></span></div>'
+      + '<div class="tags">'
+      + '<span class="tag">'+CARDS[rec.card].name+'</span>'
+      + '<span class="tag">'+CATS[rec.category]+'</span>'
+      + '<span class="tag">'+PAYS[rec.pay]+'</span>'
+      + '<span class="tag">'+(rec.korea?"韓國實體店面":"非實體店面")+'</span>'
+      + (r.diningWinner?'<span class="tag reward">當日餐飲最高</span>':"")
+      + (r.starEligible?'<span class="tag reward">星願合格</span>':"")
+      + '<span class="tag reward">回饋 '+fmtNT(r.reward)+'</span>'
+      + '<span class="tag fee">手續費 −'+fmtNT(r.fee)+'</span>'
+      + '<span class="tag net">淨 '+fmtNT(r.net)+'</span>'
+      + '</div>'
+      + '<ul class="rec-parts">' + r.parts.map(function(p){
+          return "<li>"+esc(p.label)+"："+fmtNT(p.amount)+"</li>";
+        }).join("") + '</ul>'
+      + r.warnings.map(function(w){ return '<p class="rec-warn">'+esc(w)+'</p>'; }).join("")
+      + (rec.note?'<p class="rec-note">備註：'+esc(rec.note)+'</p>':"")
+      + '<div class="rec-actions">'
+      + '<button type="button" class="btn small ghost" data-edit="'+rec.id+'">編輯</button>'
+      + '<button type="button" class="btn small '+(deleteArmId===rec.id?"danger":"ghost")+'" data-del="'+rec.id+'">'
+      + (deleteArmId===rec.id?"確定刪除？再按一次":"刪除")+'</button>'
+      + '</div></article>';
+  });
+  $("recordList").innerHTML = html;
+}
+
+/* ---------- calculator ---------- */
+function calcHypothetical(comp){
+  var krw = Number($("calcKrw").value||0);
+  var twd = krw * state.settings.rate;
+  var cat = $("calcCategory").value, pay = $("calcPay").value;
+  var date = $("calcDate").value || todayStr();
+  var korea = $("calcKorea").checked;
+  var store = $("calcStore").value||"";
+  var s = state.settings;
+  $("calcTwdPreview").innerHTML = krw>0
+    ? "約 <b>"+fmtNT(twd)+"</b>（匯率 1 韓元 = "+s.rate+" 台幣）"
+      + (krw>=42000 ? " · 已達 J 卡 ₩42,000 緩衝門檻" : krw>=37000 ? " · 已達星願 ₩37,000 門檻，未達 J 卡 ₩42,000" : "")
+    : "輸入金額後即時排名";
+  var fpM = monthKey(date), fpQ = quarterKey(date);
+  var dbsRemain = Math.max(0, 600-(comp.pools.dbsKorea[fpM]||0));
+  var dineRemain = Math.max(0, 1000-(comp.pools.dbsDining[fpM]||0));
+  var fubRemain = Math.max(0, 1000-(comp.pools.fubon[fpQ]||0));
+  var starRemain = Math.max(0, 500-(comp.pools.star[fpM]||0));
+  var existingWinner = comp.winnerByDate[date];
+  var richartModesToday = {};
+  comp.sorted.forEach(function(rec){
+    if(rec.date!==date) return;
+    var m = richartMode(rec); if(m) richartModesToday[m]=true;
+  });
+
+  var out = [];
+  // DBS
+  (function(){
+    var parts=[], reward=0, fee=twd*0.015, altNet=null;
+    if(pay==="taipay"){
+      out.push({card:"dbs", na:true, parts:["台新 Pay+ 只能搭配 Richart"]}); return;
+    }
+    if(cat==="medical"){
+      parts.push("醫療／繳費為排除項目：0 回饋，也不算星願集刷");
+      out.push({card:"dbs", reward:0, fee:fee, net:-fee, parts:parts}); return;
+    }
+    reward += twd*0.01; parts.push("基本 1%："+fmtNT(twd*0.01));
+    if(korea && (pay==="physical"||pay==="apple"||pay==="samsung")){
+      var got = Math.min(twd*0.04, dbsRemain);
+      reward += got;
+      parts.push("韓國實體加碼 4%："+fmtNT(got)+(got<twd*0.04-0.5?"（月上限剩 "+Math.round(dbsRemain)+" 點，已截斷）":""));
+    }else{
+      parts.push("無韓國實體加碼（要實體店面刷實體卡／Apple Pay／Samsung Pay）");
+    }
+    if(cat==="dining"){
+      if(s.dining && korea && (pay==="physical"||pay==="apple"||pay==="samsung")){
+        if(!existingWinner || twd>existingWinner.twd){
+          var dgot = Math.min(twd*0.10, 300, dineRemain);
+          reward += dgot;
+          parts.push("海外餐飲每日最高 +10%："+fmtNT(dgot)+"（單日上限 NT$300；百貨美食街 MCC 不算餐飲）");
+        }else{
+          parts.push("當日已有更高的星展餐飲（約 "+fmtNT(existingWinner.twd)+"），這筆拿不到餐飲 +10%");
+        }
+      }else{
+        parts.push("餐飲 +10% 需實體店面刷實體卡／感應支付，LINE Pay 拿不到");
+      }
+    }
+    if(s.star && twd>=888){
+      var sgot = Math.min(twd*0.02, starRemain);
+      altNet = reward - fee;
+      reward += sgot;
+      var after = comp.star.inGroup+1;
+      parts.push("星願集刷 +2%："+fmtNT(sgot)+"（成組後才有；這筆後進度 "+(after>=5?"5/5 成組，會解鎖同組其他筆":after+"/5")+"）");
+    }else if(s.star){
+      parts.push("未達星願集刷 NT$888 門檻（韓元 ₩37,000 以上）");
+    }
+    parts.push("海外手續費 1.5%：−"+fmtNT(fee));
+    out.push({card:"dbs", reward:reward, fee:fee, net:reward-fee, altNet:altNet, parts:parts});
+  })();
+  // Fubon
+  (function(){
+    var parts=[], reward=twd*0.03, fee=twd*0.015;
+    if(pay==="taipay"){ out.push({card:"fubon", na:true, parts:["台新 Pay+ 只能搭配 Richart"]}); return; }
+    parts.push("日韓泰基本 3%："+fmtNT(twd*0.03));
+    if(s.fubonBonus && korea && pay==="physical" && twd>=1000){
+      var got = Math.min(twd*0.03, fubRemain);
+      reward += got;
+      parts.push("實體滿 NT$1,000 加碼 3%："+fmtNT(got)+(got<twd*0.03-0.5?"（季上限剩 "+fmtNT(fubRemain)+"，已截斷）":""));
+      if(krw<42000) parts.push("注意：韓元未達 ₩42,000，JCB 請款日匯率下滑可能讓入帳掉到 NT$1,000 以下、加碼消失");
+    }else if(!s.fubonBonus){
+      parts.push("Q4 加碼未登錄（設定中已關閉），只有基本 3%");
+    }else if(twd<1000){
+      parts.push("未達單筆 NT$1,000，無加碼（韓元 ₩42,000 以上較保險）");
+    }else{
+      parts.push("加碼要韓國實體店面刷實體卡，電子支付／線上無加碼");
+    }
+    parts.push("海外手續費 1.5%：−"+fmtNT(fee)+"（JCB 請款日匯率，金額為預估）");
+    out.push({card:"fubon", reward:reward, fee:fee, net:reward-fee, parts:parts});
+  })();
+  // Richart
+  (function(){
+    var parts=[], reward=0, fee=twd*0.015;
+    if(pay==="taipay"){
+      var fake = {card:"richart", pay:"taipay", category:cat, store:store};
+      if(isTaipayEligible(fake)){
+        reward = twd*0.038; fee = 0;
+        parts.push("台新 Pay+ Pay著刷 3.8%，免海外手續費："+fmtNT(reward));
+        if(richartModesToday.travel) parts.push("警告：今天已用玩旅刷，同日只能選一方案，先確認 App 切換的是 Pay著刷");
+      }else{
+        parts.push("Pay著刷 3.8% 限 GS25、DAISO 等合作通路，這個類別／店家不符合，估算不列入");
+        out.push({card:"richart", reward:0, fee:fee, net:-fee, parts:parts}); return;
+      }
+    }else if(pay==="linepay"){
+      parts.push("LINE Pay 不算玩旅刷，估算 0 回饋");
+      parts.push("海外手續費 1.5%：−"+fmtNT(fee));
+      out.push({card:"richart", reward:0, fee:fee, net:-fee, parts:parts}); return;
+    }else{
+      reward = twd*0.033;
+      parts.push("玩旅刷海外 3.3%："+fmtNT(reward));
+      if(richartModesToday.pay) parts.push("警告：今天已用 Pay著刷，同日只能選一方案，先確認 App 切換的是玩旅刷");
+      parts.push("海外手續費 1.5%：−"+fmtNT(fee));
+    }
+    out.push({card:"richart", reward:reward, fee:fee, net:reward-fee, parts:parts});
+  })();
+  // Sinopac
+  (function(){
+    if(pay==="taipay"){ out.push({card:"sinopac", na:true, parts:["台新 Pay+ 只能搭配 Richart"]}); return; }
+    var reward=twd*0.02, fee=twd*0.015;
+    out.push({card:"sinopac", reward:reward, fee:fee, net:reward-fee,
+      parts:["海外基本 2%："+fmtNT(reward), "海外手續費 1.5%：−"+fmtNT(fee)]});
+  })();
+
+  out.sort(function(a,b){
+    if(a.na && !b.na) return 1;
+    if(!a.na && b.na) return -1;
+    return (b.net||0)-(a.net||0);
+  });
+  var top = out.filter(function(o){return !o.na;})[0];
+  $("calcReco").innerHTML = krw>0 && top
+    ? "這筆刷 <b>"+CARDS[top.card].name+"</b>，預估淨回饋 "+fmtNT(top.net)
+      + "（淨回饋率 "+fmtPct(twd?top.net/twd*100:0)+"）"
+    : "輸入金額看排名";
+  $("calcRank").innerHTML = out.map(function(o,i){
+    var head = '<div class="rank-head"><span class="rank-no">'+(i+1)+'</span>'
+      + '<span class="card-dot" style="background:'+CARDS[o.card].color+'"></span>'
+      + '<span class="rank-name">'+CARDS[o.card].name+'</span>';
+    if(o.na){
+      return '<div class="rank na">'+head+'<span class="rank-net"><span class="n">不適用</span></span></div>'
+        + '<ul class="rank-parts">'+o.parts.map(function(p){return "<li>"+esc(p)+"</li>";}).join("")+'</ul></div>';
+    }
+    return '<div class="rank'+(i===0?" top":"")+'">'+head
+      + '<span class="rank-net"><span class="n">'+fmtNT(o.net)+'</span><br><span class="p">淨回饋率 '
+      + fmtPct(twd?o.net/twd*100:0)+'</span></span></div>'
+      + '<ul class="rank-parts">'+o.parts.map(function(p){
+          var warn = /警告|注意|拿不到|不符合|不算|無加碼|未達|排除/.test(p);
+          return '<li'+(warn?' class="warn-li"':"")+'>'+esc(p)+'</li>';
+        }).join("")
+      + (o.altNet!=null ? '<li>若星願未集滿成組，這筆淨回饋為 '+fmtNT(o.altNet)+'</li>' : "")
+      + '</ul></div>';
+  }).join("");
+}
+
+/* ---------- form ---------- */
+function formPreview(){
+  var krw = Number($("fKrw").value||0);
+  var actual = $("fTwdActual").value;
+  $("fTwdPreview").innerHTML = krw>0
+    ? "約 <b>"+fmtNT(krw*state.settings.rate)+"</b>"
+      + (actual!=="" ? "，將以入帳 "+fmtNT(Number(actual))+" 計算" : "")
+      + (krw>=42000 ? " · 達 J 卡門檻" : krw>=37000 ? " · 達星願門檻" : "")
+    : "";
+  var warn = $("formWarn"), msgs = [];
+  if($("fCategory").value==="medical" && $("fCard").value==="dbs")
+    msgs.push("醫療／繳費刷星展是 0 回饋，也不算星願集刷合格交易，建議改刷其他卡。");
+  if($("fPay").value==="linepay")
+    msgs.push("LINE Pay：星展只剩基本 1%（餐飲 +10% 拿不到）、Richart 玩旅刷不算，這趟建議不用。");
+  if($("fPay").value==="taipay" && $("fCard").value!=="richart")
+    msgs.push("台新 Pay+ 只能搭配 Richart。");
+  if(msgs.length){ warn.textContent = msgs.join(" "); warn.className="alert bad show"; }
+  else { warn.className="alert bad"; warn.textContent=""; }
+}
+function resetForm(){
+  editingId = null;
+  $("recForm").reset();
+  $("fDate").value = todayStr();
+  $("fKorea").checked = true;
+  $("formTitle").textContent = "記一筆";
+  $("submitBtn").textContent = "加入紀錄";
+  $("cancelEditBtn").style.display = "none";
+  formPreview();
+}
+function startEdit(id){
+  var rec = state.records.find(function(r){return r.id===id;});
+  if(!rec) return;
+  editingId = id;
+  $("fDate").value = rec.date;
+  $("fStore").value = rec.store;
+  $("fKrw").value = rec.krw;
+  $("fTwdActual").value = (rec.twdActual==null?"":rec.twdActual);
+  $("fCategory").value = rec.category;
+  $("fCard").value = rec.card;
+  $("fPay").value = rec.pay;
+  $("fKorea").checked = !!rec.korea;
+  $("fNote").value = rec.note||"";
+  $("formTitle").textContent = "編輯紀錄";
+  $("submitBtn").textContent = "儲存修改";
+  $("cancelEditBtn").style.display = "";
+  formPreview();
+  document.getElementById("add").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- toast / download helpers ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg; t.className = "toast show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className="toast"; }, 3200);
+}
+function download(name, content, type){
+  var blob = new Blob([content], {type:type});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+function signature(rec){
+  return [rec.date,rec.store,rec.category,rec.krw,rec.twdActual,rec.card,rec.pay,rec.korea,rec.note||""].join("|");
+}
+
+/* ---------- render all ---------- */
+function render(){
+  var comp = computeAll();
+  renderOverview(comp);
+  renderCaps(comp);
+  renderByCard(comp);
+  renderRecords(comp);
+  calcHypothetical(comp);
+  formPreview();
+}
+function syncSettingsInputs(){
+  $("setRate").value = state.settings.rate;
+  $("setPrior").value = state.settings.priorStar;
+  $("setDining").checked = !!state.settings.dining;
+  $("setStar").checked = !!state.settings.star;
+  $("setFubon").checked = !!state.settings.fubonBonus;
+}
+
+/* ---------- events ---------- */
+$("recForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var krw = Number($("fKrw").value);
+  if(!isFinite(krw) || krw<=0){ toast("請輸入韓元金額"); return; }
+  var actualRaw = $("fTwdActual").value;
+  var data = {
+    date: $("fDate").value || todayStr(),
+    store: $("fStore").value.trim() || "（未填店家）",
+    krw: krw,
+    twdActual: actualRaw==="" ? null : Number(actualRaw),
+    category: $("fCategory").value,
+    card: $("fCard").value,
+    pay: $("fPay").value,
+    korea: $("fKorea").checked,
+    note: $("fNote").value.trim()
+  };
+  if(editingId){
+    var rec = state.records.find(function(r){return r.id===editingId;});
+    if(rec) Object.assign(rec, data);
+    toast("已儲存修改");
+  }else{
+    data.id = "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    data.createdAt = Date.now();
+    state.records.push(data);
+    toast("已加入："+data.store+" "+fmtKRW(data.krw));
+  }
+  save(); resetForm(); render();
+});
+$("cancelEditBtn").addEventListener("click", resetForm);
+["fKrw","fTwdActual","fCategory","fCard","fPay"].forEach(function(id){
+  $(id).addEventListener("input", formPreview);
+  $(id).addEventListener("change", formPreview);
+});
+$("fPay").addEventListener("change", function(){
+  if($("fPay").value==="taipay") $("fCard").value = "richart";
+  formPreview();
+});
+$("recordList").addEventListener("click", function(e){
+  var editBtn = e.target.closest("[data-edit]");
+  var delBtn = e.target.closest("[data-del]");
+  if(editBtn){ deleteArmId=null; startEdit(editBtn.getAttribute("data-edit")); return; }
+  if(delBtn){
+    var id = delBtn.getAttribute("data-del");
+    if(deleteArmId===id){
+      state.records = state.records.filter(function(r){return r.id!==id;});
+      deleteArmId = null;
+      if(editingId===id) resetForm();
+      save(); render(); toast("已刪除該筆紀錄");
+    }else{
+      deleteArmId = id; render();
+      setTimeout(function(){ if(deleteArmId===id){ deleteArmId=null; render(); } }, 4000);
+    }
+  }
+});
+$("searchBox").addEventListener("input", render);
+$("filterCard").addEventListener("change", render);
+["calcKrw","calcCategory","calcPay","calcDate","calcStore","calcKorea"].forEach(function(id){
+  $(id).addEventListener("input", render);
+  $(id).addEventListener("change", render);
+});
+document.querySelectorAll(".chip-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    $("calcKrw").value = btn.getAttribute("data-amt");
+    render();
+  });
+});
+function settingsChanged(){
+  var rate = Number($("setRate").value);
+  if(isFinite(rate) && rate>0) state.settings.rate = rate;
+  var prior = parseInt($("setPrior").value,10);
+  if(isFinite(prior)) state.settings.priorStar = Math.max(0, Math.min(4, prior));
+  state.settings.dining = $("setDining").checked;
+  state.settings.star = $("setStar").checked;
+  state.settings.fubonBonus = $("setFubon").checked;
+  save(); render();
+}
+["setRate","setPrior","setDining","setStar","setFubon"].forEach(function(id){
+  $(id).addEventListener("input", settingsChanged);
+  $(id).addEventListener("change", settingsChanged);
+});
+$("exportBtn").addEventListener("click", function(){
+  var payload = {
+    app:"korea-card-rewards", version:1,
+    exportedAt:new Date().toISOString(),
+    settings:state.settings, records:state.records
+  };
+  download("korea-card-backup-"+todayStr()+".json", JSON.stringify(payload,null,2), "application/json");
+  toast("已匯出 "+state.records.length+" 筆紀錄的 JSON 備份");
+});
+$("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){
+  var file = $("importFile").files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      var incoming = Array.isArray(data) ? data : data.records;
+      if(!Array.isArray(incoming)) throw new Error("格式不符");
+      var ids = {}, sigs = {};
+      state.records.forEach(function(r){ ids[r.id]=true; sigs[signature(r)]=true; });
+      var added=0, skipped=0;
+      incoming.forEach(function(r){
+        if(!r || !r.date || !isFinite(Number(r.krw))) { skipped++; return; }
+        var rec = {
+          id: r.id || ("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
+          date: r.date, store: String(r.store||"（未填店家）"),
+          krw: Number(r.krw),
+          twdActual: (r.twdActual==null||r.twdActual==="") ? null : Number(r.twdActual),
+          category: CATS[r.category] ? r.category : "other",
+          card: CARDS[r.card] ? r.card : "dbs",
+          pay: PAYS[r.pay] ? r.pay : "physical",
+          korea: r.korea!==false,
+          note: String(r.note||""),
+          createdAt: r.createdAt || Date.now()
+        };
+        if(ids[rec.id] || sigs[signature(rec)]){ skipped++; return; }
+        ids[rec.id]=true; sigs[signature(rec)]=true;
+        state.records.push(rec); added++;
+      });
+      save(); render();
+      toast("匯入完成：新增 "+added+" 筆，略過重複／無效 "+skipped+" 筆（未覆寫既有紀錄）");
+    }catch(err){
+      toast("匯入失敗：檔案不是有效的備份 JSON");
+    }
+    $("importFile").value = "";
+  };
+  reader.readAsText(file);
+});
+$("clearBtn").addEventListener("click", function(){
+  if(!clearArmed){
+    clearArmed = true;
+    $("clearBtn").textContent = "確定清除全部紀錄？再按一次";
+    setTimeout(function(){
+      clearArmed=false; $("clearBtn").textContent="清除全部紀錄";
+    }, 4000);
+    return;
+  }
+  state.records = [];
+  clearArmed = false;
+  $("clearBtn").textContent = "清除全部紀錄";
+  save(); resetForm(); render();
+  toast("已清除全部紀錄（設定保留）");
+});
+$("downloadHtmlBtn").addEventListener("click", function(){
+  // Export a clean copy: strip rendered records/values so no personal data
+  // is baked into the file that gets uploaded to GitHub.
+  var clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll("[data-dynamic]").forEach(function(el){ el.innerHTML=""; });
+  clone.querySelectorAll("input,textarea").forEach(function(el){
+    el.removeAttribute("value"); el.removeAttribute("checked");
+    if(el.tagName==="TEXTAREA") el.textContent="";
+  });
+  clone.querySelectorAll("option").forEach(function(el){ el.removeAttribute("selected"); });
+  var toastEl = clone.querySelector("#toast");
+  if(toastEl){ toastEl.textContent=""; toastEl.className="toast"; }
+  // reset baked-in aggregate text in the hero
+  var resets = {ovNet:"NT$0",ovNetRate:"尚無紀錄",ovSpend:"NT$0",ovSpendKrw:"₩0 · 0 筆",
+    ovReward:"NT$0",ovFee:"手續費 NT$0",starProgressTop:"2/5",starNeedTop:"3"};
+  Object.keys(resets).forEach(function(id){
+    var el = clone.querySelector("#"+id);
+    if(el) el.textContent = resets[id];
+  });
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  download("index.html", html, "text/html;charset=utf-8");
+  toast("已下載 index.html，上傳到 GitHub repo 根目錄即可");
+});
+
+/* ---------- init ---------- */
+$("calcDate").value = todayStr();
+$("fDate").value = todayStr();
+if(!$("calcKrw").value) $("calcKrw").value = 50000;
+$("calcCategory").value = "shopping";
+$("fCategory").value = "shopping";
+$("calcKorea").checked = true;
+$("fKorea").checked = true;
+syncSettingsInputs();
+render();
+})();
+</script>
+</body>
+</html>
