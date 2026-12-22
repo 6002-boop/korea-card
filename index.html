@@ -1,0 +1,3042 @@
+<!doctype html>
+<html lang="zh-Hant" data-hatch-color-scheme="light" data-hatch-accent="blue"><head><script data-hatch-cvm-opaque-url-compat="" nonce="">(function(){var WINDOW=window;var HREF=WINDOW.location&&WINDOW.location.href;if(typeof HREF!=="string"||HREF.indexOf("blob:null/")!==0)return;var NATIVE_URL=WINDOW.URL;var NATIVE_REFLECT=WINDOW.Reflect;var SYNTHETIC_ORIGIN="https://hatch-cvm.invalid";WINDOW.URL=new Proxy(NATIVE_URL,{construct:function(target,args){if(args.length>1){var base=args[1];var baseValue=typeof base==="string"?base:base&&typeof base.href==="string"?base.href:String(base);if(baseValue.indexOf("null/")===0){var syntheticBase=new NATIVE_URL(SYNTHETIC_ORIGIN+"/"+baseValue.slice(5));var resolved=new NATIVE_URL(args[0],syntheticBase);return {href:"null"+resolved.pathname+resolved.search+resolved.hash};}}return NATIVE_REFLECT.construct(target,args);}});})();</script><script data-hatch-cvm-storage="" nonce="">try{(function(){var APPLY=Reflect.apply;var GET=Reflect.get;var HAS=Object.prototype.hasOwnProperty;var ERROR=window.DOMException;var PROTO=window.Storage?window.Storage.prototype:Object.prototype;var make=function(){var data=new Map();var used=0;var write=function(key,value){key=String(key);value=String(value);var next=used+key.length+value.length-(data.has(key)?key.length+data.get(key).length:0);if(next>5000000)throw new ERROR("The quota has been exceeded.","QuotaExceededError");data.set(key,value);used=next;};var erase=function(key){key=String(key);if(!data.has(key))return;used-=key.length+data.get(key).length;data.delete(key);};var api={getItem:function(key){key=String(key);return data.has(key)?data.get(key):null;},setItem:function(key,value){write(key,value);},removeItem:function(key){erase(key);},clear:function(){data.clear();used=0;},key:function(index){var keys=Array.from(data.keys());index=Number(index);return index>=0&&index<keys.length?keys[index]:null;}};var target=Object.create(PROTO);var member=function(name){return name==="length"||APPLY(HAS,api,[name])||name in target;};return new Proxy(target,{get:function(_,name){if(name==="length")return data.size;if(typeof name==="string"&&APPLY(HAS,api,[name]))return api[name];if(typeof name!=="string"||name in target)return GET(target,name);return data.has(name)?data.get(name):undefined;},set:function(_,name,value){if(typeof name==="string"&&!member(name))write(name,value);return true;},has:function(_,name){return member(name)||(typeof name==="string"&&data.has(name));},deleteProperty:function(_,name){if(typeof name==="string")erase(name);return true;},ownKeys:function(){return Array.from(data.keys());},getOwnPropertyDescriptor:function(_,name){return typeof name==="string"&&data.has(name)?{value:data.get(name),writable:true,enumerable:true,configurable:true}:undefined;}});};var install=function(name){try{void window[name];return;}catch{}var storage=make();Object.defineProperty(window,name,{configurable:true,enumerable:true,get:function(){return storage;}});};install("localStorage");install("sessionStorage");})();}catch{}</script><script data-hatch-cvm-bridge="" nonce="">(function(){var TOKEN="9612c80e-2b6f-440e-a7a5-03cc79674b2b";var PORT=null;var POST=null;var CLOSE=null;var RECEIVERS=new WeakMap();var ADD=window.addEventListener.bind(window);var REMOVE=window.removeEventListener.bind(window);var DISPATCH=window.dispatchEvent.bind(window);var APPLY=Reflect.apply;var WEAK_GET=WeakMap.prototype.get;var WEAK_SET=WeakMap.prototype.set;var STOP=window.Event.prototype.stopImmediatePropagation;var PREVENT=window.Event.prototype.preventDefault;var ASSIGN=Object.assign;var DEFINE=Object.defineProperty;var ERROR=Error;var STRING=String;var MESSAGE_EVENT=window.MessageEvent;var SIGNALS=Object.create(null);var SIGNAL_COUNT=0;var CONSOLE_ROWS=0;var CONSOLE_COUNTS=Object.create(null);var PENDING=[];var DELIVERY_EVENT=null;var DELIVERY_CONSUMED=false;var DELIVERY_FAILED=false;var DELIVERY_ERROR;var receiver=function(listener){var wrapped=APPLY(WEAK_GET,RECEIVERS,[listener]);if(wrapped)return wrapped;wrapped=function(event){try{if(typeof listener==="function")return APPLY(listener,window,[event]);if(listener&&typeof listener.handleEvent==="function")return listener.handleEvent(event);}catch(listenerError){if(event!==DELIVERY_EVENT)throw listenerError;if(DELIVERY_CONSUMED){DELIVERY_FAILED=true;DELIVERY_ERROR=listenerError;}}};APPLY(WEAK_SET,RECEIVERS,[listener,wrapped]);return wrapped;};window.addEventListener=function(type,listener,options){if(type!=="message"||listener==null)return ADD(type,listener,options);return ADD(type,receiver(listener),options);};window.removeEventListener=function(type,listener,options){if(type!=="message"||listener==null)return REMOVE(type,listener,options);var wrapped=APPLY(WEAK_GET,RECEIVERS,[listener]);return REMOVE(type,wrapped||listener,options);};var reply=function(data){var message=ASSIGN({bridgeToken:TOKEN},data);if(POST!==null){POST(message);return;}if(PENDING.length<14)PENDING.push(message);};var reportSignal=function(signal,resourceKind,consoleErrorKind,consoleErrorCount){var key=signal==="console_error"?signal+":"+consoleErrorKind+":"+consoleErrorCount:signal;if(SIGNAL_COUNT>=12||SIGNALS[key]||(signal==="console_error"&&CONSOLE_ROWS>=8))return;SIGNALS[key]=true;SIGNAL_COUNT+=1;if(signal==="console_error")CONSOLE_ROWS+=1;var message={type:"cvm-bridge:runtime-signal",protocol:1,signal:signal};if(resourceKind)message.resourceKind=resourceKind;if(consoleErrorKind){message.consoleErrorKind=consoleErrorKind;message.consoleErrorCount=consoleErrorCount;}reply(message);};var consoleKind=function(args){if(args.length===0)return "no_arguments";var kind=typeof args[0];if(kind==="string"||kind==="object"||kind==="function")return kind;if(kind==="number"||kind==="boolean"||kind==="bigint"||kind==="symbol"||kind==="undefined")return "primitive";return "other";};var CONSOLE=window.console;var CONSOLE_ERROR=CONSOLE&&CONSOLE.error;if(typeof CONSOLE_ERROR==="function"){try{CONSOLE.error=function(){try{var kind=consoleKind(arguments);var count=(CONSOLE_COUNTS[kind]||0)+1;CONSOLE_COUNTS[kind]=count;if(count===1||count===2||count===4||count===8||count===16||count===32)reportSignal("console_error",null,kind,count);}catch{}return APPLY(CONSOLE_ERROR,CONSOLE,arguments);};}catch{}}var resourceKind=function(target){var tag=target&&target.nodeName;if(tag==="SCRIPT")return "script";if(tag==="LINK")return target.rel&&STRING(target.rel).toLowerCase().split(/\s+/).includes("stylesheet")?"stylesheet":"other";if(tag==="IMG")return "image";if(tag==="AUDIO"||tag==="VIDEO"||tag==="SOURCE"||tag==="TRACK")return "media";if(tag==="IFRAME"||tag==="FRAME")return "frame";return "other";};var reportParsed=function(){reply({type:"cvm-bridge:document-loaded"});};var reportLoaded=function(){reportSignal("document_loaded");};ADD("pagehide",function(){reply({type:"cvm-bridge:document-unloading"});},{capture:true,once:true});ADD("error",function(runtimeErrorEvent){var target=runtimeErrorEvent.target;if(target&&target!==window&&target!==document)reportSignal("resource_load_error",resourceKind(target));else reportSignal("uncaught_exception");},true);ADD("unhandledrejection",function(){reportSignal("unhandled_rejection");});var SHD_POST=(function(){var send=parent.postMessage.bind(parent);return function(m){send(m,"*");};})();var SHD_ROWS=0;var SHD_SEEN=Object.create(null);var SHD_TYPES=["AbortError","AggregateError","DataCloneError","Error","EvalError","HierarchyRequestError","IndexSizeError","InvalidAccessError","InvalidCharacterError","InvalidStateError","NetworkError","NotAllowedError","NotFoundError","NotReadableError","NotSupportedError","QuotaExceededError","RangeError","ReferenceError","SecurityError","SyntaxError","TimeoutError","TypeError","URIError"];var SHD_ERROR=Error;var shdType=function(value){try{var name=value&&typeof value==="object"?value.name:undefined;if(typeof name==="string"&&SHD_TYPES.indexOf(name)!==-1)return name;return value instanceof SHD_ERROR?"CustomError":"NonError";}catch(typeError){return "NonError";}};var shdReport=function(kind,value){var errorType=shdType(value);var key=kind+":"+errorType;if(SHD_ROWS>=20||SHD_SEEN[key])return;SHD_SEEN[key]=true;SHD_ROWS+=1;SHD_POST({type:"hatch:space:html-error",protocol:1,errorCode:"internal_error",errorType:errorType});};ADD("error",function(errorEvent){var target=errorEvent.target;if(target&&target.nodeType===1)return;shdReport("uncaught",errorEvent.error);},true);ADD("unhandledrejection",function(rejectionEvent){shdReport("rejection",rejectionEvent.reason);});ADD("message",function(checkEvent){var data=checkEvent.data;if(checkEvent.source!==parent||!data||typeof data!=="object"||data.type!=="hatch:space:blank-check"||data.protocol!==1||typeof data.nonce!=="string"||data.nonce.length!==36)return;var blank;try{blank=(() => { const b = document.body; if (!b) return true; if ((b.innerText || '').trim().length > 0) return false; for (const el of b.querySelectorAll('img,svg,canvas,video,iframe,input,button')) { const r = el.getBoundingClientRect(); if (r.width * r.height > 0) return false; } return true; })();}catch(blankError){return;}SHD_POST({type:"hatch:space:blank-result",protocol:1,nonce:data.nonce,blank:blank===true});},true);SHD_POST({type:"hatch:space:document-start",protocol:1});try{(function(ADD){var APPLY=Reflect.apply;var CONSTRUCT=Reflect.construct;var LISTEN=EventTarget.prototype.addEventListener;var ABORT=window.DOMException;var ELEMENT=window.HTMLMediaElement;var MEDIA=ELEMENT&&ELEMENT.prototype;var PLAY=MEDIA&&MEDIA.play;var PAUSE=MEDIA&&MEDIA.pause;var CONTEXT=window.AudioContext||window.webkitAudioContext;var RESUME=CONTEXT&&CONTEXT.prototype.resume;var SUSPEND=CONTEXT&&CONTEXT.prototype.suspend;var HELD=false;var PLAYING=new Set();var CONTEXTS=new Set();var RESTART=new Set();var WAITING=[];var quiet=function(result){if(result&&typeof result.catch==="function")result.catch(function(){});};var wait=function(target,start){return new Promise(function(resolve,reject){WAITING.push({target:target,start:start,resolve:resolve,reject:reject});});};var cancel=function(target){RESTART.delete(target);for(var i=WAITING.length-1;i>=0;i-=1)if(WAITING[i].target===target){var waiting=WAITING.splice(i,1)[0];waiting.reject(new ABORT("The request was interrupted.","AbortError"));}};var pauseMedia=function(media){if(media.paused||media.ended)return;RESTART.add(media);APPLY(PAUSE,media,[]);};var suspendContext=function(context){if(context.state==="closed")return;RESTART.add(context);quiet(APPLY(SUSPEND,context,[]));};if(typeof PLAY==="function"&&typeof PAUSE==="function"){var onStop=function(){if(this.paused||this.ended)PLAYING.delete(this);};var onEmptied=function(){PLAYING.delete(this);RESTART.delete(this);};var watch=function(media){APPLY(LISTEN,media,["play",onPlay]);APPLY(LISTEN,media,["pause",onStop]);APPLY(LISTEN,media,["ended",onStop]);APPLY(LISTEN,media,["emptied",onEmptied]);};var onPlay=function(playEvent){var media=playEvent.target;if(!(media instanceof ELEMENT))return;watch(media);PLAYING.add(media);if(HELD)pauseMedia(media);};ADD("play",onPlay,true);MEDIA.play=function(){var media=this;if(media instanceof ELEMENT){watch(media);if(HELD)return wait(media,function(){return APPLY(PLAY,media,[]);});}return APPLY(PLAY,media,arguments);};MEDIA.pause=function(){cancel(this);return APPLY(PAUSE,this,arguments);};}if(typeof CONTEXT==="function"&&typeof RESUME==="function"&&typeof SUSPEND==="function"){var onState=function(){if(this.state==="closed"){CONTEXTS.delete(this);RESTART.delete(this);}else if(HELD&&this.state==="running")suspendContext(this);};var TRACKED=new Proxy(CONTEXT,{construct:function(target,args,newTarget){var context=CONSTRUCT(target,args,newTarget);CONTEXTS.add(context);APPLY(LISTEN,context,["statechange",onState]);if(HELD)suspendContext(context);return context;}});if(window.AudioContext===CONTEXT)window.AudioContext=TRACKED;if(window.webkitAudioContext===CONTEXT)window.webkitAudioContext=TRACKED;CONTEXT.prototype.resume=function(){var context=this;if(HELD&&CONTEXTS.has(context))return wait(context,function(){return APPLY(RESUME,context,[]);});return APPLY(RESUME,context,arguments);};CONTEXT.prototype.suspend=function(){cancel(this);return APPLY(SUSPEND,this,arguments);};}var hold=function(){if(HELD)return;HELD=true;PLAYING.forEach(function(media){try{pauseMedia(media);}catch{}});PLAYING.clear();CONTEXTS.forEach(function(context){try{if(context.state==="running")suspendContext(context);}catch{}});};var release=function(){if(!HELD)return;HELD=false;var restart=RESTART;RESTART=new Set();var waiting=WAITING;WAITING=[];restart.forEach(function(target){try{if(CONTEXTS.has(target))quiet(APPLY(RESUME,target,[]));else if(target.paused&&!target.ended)quiet(APPLY(PLAY,target,[]));}catch{}});for(var i=0;i<waiting.length;i+=1){var entry=waiting[i];try{entry.resolve(entry.start());}catch(startError){entry.reject(startError);}}};ADD("message",function(audioEvent){var data=audioEvent.data;if(audioEvent.source!==parent||!data||typeof data!=="object"||data.type!=="hatch:space:audio"||data.protocol!==1||typeof data.audible!=="boolean")return;if(data.audible)release();else hold();},true);})(ADD);}catch{}var LOCATION=window.location;var URL_CONSTRUCTOR=window.URL;var GET_ELEMENT_BY_ID=window.Document.prototype.getElementById;var GET_ELEMENTS_BY_TAG_NAME=window.Document.prototype.getElementsByTagName;var scrollToFragment=function(fragment){if(!fragment)return;var decoded=fragment;try{decoded=decodeURIComponent(fragment);}catch{}var target=APPLY(GET_ELEMENT_BY_ID,document,[fragment])||APPLY(GET_ELEMENT_BY_ID,document,[decoded]);if(!target){var anchors=APPLY(GET_ELEMENTS_BY_TAG_NAME,document,["a"]);for(var anchorIndex=0;anchorIndex<anchors.length&&!target;anchorIndex+=1){var anchorName=anchors[anchorIndex].getAttribute("name");if(anchorName===fragment||anchorName===decoded)target=anchors[anchorIndex];}}if(target){if(typeof target.scrollIntoView==="function")target.scrollIntoView();}else if(decoded.toLowerCase()==="top")window.scrollTo(0,0);};var parseUrl=function(value){if(typeof value!=="string")return null;try{return new URL_CONSTRUCTOR(value,document.baseURI);}catch{return null;}};var withoutFragment=function(href){var hashIndex=href.indexOf("#");return hashIndex===-1?href:href.slice(0,hashIndex);};var targetsThisFrame=function(target){if(target===null){var base=document.querySelector("base[target]");target=base?base.getAttribute("target"):"";}target=STRING(target).trim().toLowerCase();return target===""||target==="_self";};var OPEN_SPACE_LINK=(function(){var SCOPE={"sourceSlug":"han-guo-shua-qia-hui-kui-ji-lu-githubban","sourceOrigin":"https://muse.ai","appOrigin":"https://muse.ai","allowRelative":true};var RESOLVE=function a(e,t){if(0===e.length||e.length>2048||/[\s\\\u0000-\u001f\u007f]/.test(e)||e.startsWith("#"))return null;let r=e;if(/^https?:\/\//i.test(e)){let n=/^[Hh][Tt][Tt][Pp][Ss]:\/\/[^/?#@]+\/s\/([a-z0-9-]{1,200})\/([A-Za-z0-9_-]{43})$/.exec(e);if(null!=n&&null!=n[1]&&null!=n[2])return{kind:"share",shortcode:n[1],shareKey:n[2]};let a=/^(https?:\/\/[^/?#]+)(\/[^#]*)?(#.*)?$/i.exec(e);if(null==a||null==a[1])return null;try{let e=new URL(a[1]);if(""!==e.username||""!==e.password||e.origin!==t.sourceOrigin&&e.origin!==t.appOrigin)return null}catch{return null}r=(a[2]??"/")+(a[3]??"")}else t.allowRelative&&/^\.\.\/[A-Za-z0-9]/.test(e)&&(r=`/spaces/v2/${e.slice(3)}`);let n=/^\/(?:spaces\/v2|space|library\/artifacts)\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})\/?([?#].*)?$/.exec(r);return null==n||null==n[1]||n[1]===t.sourceSlug?null:null!=n[2]?{kind:"unsupported"}:{kind:"space",slug:n[1]}};var POST=parent.postMessage.bind(parent);var PREVENT=Event.prototype.preventDefault;var ADD=window.addEventListener.bind(window);var APPLY=Reflect.apply;var GET=Element.prototype.getAttribute;var HAS=Element.prototype.hasAttribute;var PATH=Event.prototype.composedPath;var MATCHES=Element.prototype.matches;var ROOT_PATH=location.pathname;var URL_CTOR=URL;var CHANNEL=MessageChannel;var PORT_POST=MessagePort.prototype.postMessage;var PORT_CLOSE=MessagePort.prototype.close;var PORT_START=MessagePort.prototype.start;var LISTEN=EventTarget.prototype.addEventListener;var KEY=null;var PORT=null;var settleActions=function(){};var failActions=function(){};var onActionResponse=function(){};var close=function(){if(PORT!==null){APPLY(PORT_POST,PORT,[{type:"closed"}]);APPLY(PORT_CLOSE,PORT,[]);PORT=null;}failActions();};ADD("pagehide",close,true);if(KEY!==null){var channel=new CHANNEL();PORT=channel.port1;APPLY(LISTEN,PORT,["message",function(event){var data=event.data;if(data?.type==="finished")close();else if(data?.type==="http.res")onActionResponse(data);}]);APPLY(LISTEN,PORT,["close",close]);APPLY(PORT_START,PORT,[]);POST({type:"hatch:space:link-bootstrap",protocol:1,k:KEY,ownerActionProof:null},"*",[channel.port2]);var cleanUrl=new URL_CTOR(location.href);cleanUrl.searchParams.delete("__hatch_space_link_key");cleanUrl.searchParams.delete("__hatch_space_owner_grant");history.replaceState(history.state,"",cleanUrl.href);}if(!SCOPE.sourceOrigin)SCOPE.sourceOrigin=location.origin;ADD("message",function(event){if(!event.isTrusted||event.source!==parent)return;var data=event.data;if(!data||data.protocol!==1)return;if(KEY!==null&&data.type==="hatch:space:link-host-ready"){if(data.k!==undefined&&data.k!==KEY)return;SCOPE.appOrigin=event.origin;settleActions(data.actions===1&&data.k===KEY?"on":"off");return;}if(data.type!=="hatch:space:confirm-open"||PORT===null||data.id!==KEY||event.origin!==SCOPE.appOrigin||typeof data.challenge!=="string"||data.challenge.length!==36)return;APPLY(PORT_POST,PORT,[{type:"confirmed",challenge:data.challenge}]);});return function(event){if(!event.isTrusted||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!navigator.userActivation?.isActive)return false;var path=APPLY(PATH,event,[]);var link=null;for(var i=0;i<path.length;i+=1){var node=path[i];if(!(node instanceof Element))continue;if(APPLY(MATCHES,node,['[inert],[disabled],[aria-disabled="true"]']))return false;if(link===null&&APPLY(MATCHES,node,["a,area"]))link=node;}if(link===null||APPLY(HAS,link,["download"]))return false;var target=APPLY(GET,link,["target"]);if(target===null){var base=document.querySelector("base[target]");target=base?APPLY(GET,base,["target"]):"";}if(!["","_self","_top","_parent","_blank"].includes((target||"").toLowerCase()))return false;var href=APPLY(GET,link,["href"])??APPLY(GET,link,["xlink:href"]);var relative=SCOPE.allowRelative&&location.pathname===ROOT_PATH;var hrefBase=document.querySelector("base[href]");if(hrefBase){try{var baseUrl=new URL_CTOR(APPLY(GET,hrefBase,["href"]),location.href);relative=relative&&!baseUrl.search&&!baseUrl.hash&&((baseUrl.origin===SCOPE.sourceOrigin&&baseUrl.pathname===ROOT_PATH)||(baseUrl.origin===SCOPE.appOrigin&&baseUrl.pathname==="/spaces/v2/"+SCOPE.sourceSlug+"/"));}catch{relative=false;}}if(typeof href!=="string")return false;var destination=RESOLVE(href,{...SCOPE,allowRelative:relative});if(destination===null||(destination.kind==="share"&&(KEY!==null||(target||"").toLowerCase()==="_blank")))return false;APPLY(PREVENT,event,[]);POST({type:"hatch:space:open",protocol:1,href:href},"*");return true;};})();var guardClick=function(clickEvent){if(OPEN_SPACE_LINK(clickEvent))return;if(clickEvent.defaultPrevented||clickEvent.button!==0||clickEvent.metaKey||clickEvent.ctrlKey||clickEvent.shiftKey||clickEvent.altKey)return;var path=clickEvent.composedPath();var link=null;for(var pathIndex=0;pathIndex<path.length&&link===null;pathIndex+=1){var node=path[pathIndex];if(node&&typeof node.matches==="function"&&node.matches("a,area"))link=node;}if(link===null||!(link.hasAttribute("href")||link.hasAttribute("xlink:href"))||link.hasAttribute("download")||!targetsThisFrame(link.getAttribute("target")))return;var href=link.href;if(typeof href!=="string")href=href&&href.baseVal;var destination=parseUrl(href);if(destination!==null&&destination.protocol==="javascript:")return;APPLY(PREVENT,clickEvent,[]);if(destination!==null&&destination.href.indexOf("#")!==-1&&withoutFragment(destination.href)===withoutFragment(LOCATION.href))scrollToFragment(destination.hash.slice(1));};ADD("click",function(event){if(!event.isTrusted)guardClick(event);});(function(){var ADD=EventTarget.prototype.addEventListener;var REMOVE=EventTarget.prototype.removeEventListener;var APPLY=Reflect.apply;var PATH=Event.prototype.composedPath;var STOPPED=Object.getOwnPropertyDescriptor(Event.prototype,"cancelBubble").get;var PENDING=null;var TARGETS=[];var clear=function(){PENDING=null;var targets=TARGETS;TARGETS=[];for(var i=0;i<targets.length;i+=1)APPLY(REMOVE,targets[i],["click",finish]);};var finish=function(event){if(event!==PENDING)return;if(this!==window&&!APPLY(STOPPED,event,[]))return;clear();guardClick(event);};APPLY(ADD,window,["pagehide",clear,true]);APPLY(ADD,window,["click",function(event){if(!event.isTrusted)return;clear();var path=APPLY(PATH,event,[]);PENDING=event;TARGETS=path;try{for(var i=0;i<path.length;i+=1)APPLY(ADD,path[i],["click",finish]);}catch(error){clear();throw error;}},true]);})();ADD("submit",function(submitEvent){var form=submitEvent.target;var submitter=submitEvent.submitter;if(submitEvent.defaultPrevented||!form||form.nodeName!=="FORM")return;var formValue=function(submitterName,formName){return submitter&&submitter.hasAttribute(submitterName)?submitter.getAttribute(submitterName):form.getAttribute(formName);};if(STRING(formValue("formmethod","method")||"").trim().toLowerCase()==="dialog"||!targetsThisFrame(formValue("formtarget","target")))return;var destination=parseUrl(formValue("formaction","action")||LOCATION.href);if(destination!==null&&destination.protocol==="javascript:")return;APPLY(PREVENT,submitEvent,[]);});var WAIT_HOSTS={"ajax.googleapis.com":"google_libraries","cdn.jsdelivr.net":"jsdelivr","cdn.tailwindcss.com":"tailwind","cdnjs.cloudflare.com":"cdnjs","code.jquery.com":"jquery","esm.sh":"esm_sh","fastly.jsdelivr.net":"jsdelivr","fonts.googleapis.com":"google_fonts","fonts.gstatic.com":"google_fonts","kit.fontawesome.com":"fontawesome","unpkg.com":"unpkg","use.fontawesome.com":"fontawesome"};var HAS_OWN=Object.prototype.hasOwnProperty;var WAITING=[];var WAIT_STATE="";var WAIT_REPORTS=0;var MUTATION_OBSERVER=window.MutationObserver;var waitHost=function(element){var url=parseUrl(element.getAttribute("src")||element.getAttribute("href"));return url!==null&&APPLY(HAS_OWN,WAIT_HOSTS,[url.hostname])?WAIT_HOSTS[url.hostname]:"other";};var blocksParse=function(node){if(!node||node.nodeType!==1)return false;if(node.nodeName==="SCRIPT"){var scriptType=STRING(node.type).trim().toLowerCase();return node.hasAttribute("src")&&!node.async&&!node.defer&&(scriptType===""||scriptType.indexOf("javascript")!==-1||scriptType.indexOf("ecmascript")!==-1);}var rel=STRING(node.rel).toLowerCase().split(/\s+/);return node.nodeName==="LINK"&&node.hasAttribute("href")&&rel.includes("stylesheet")&&!rel.includes("alternate");};var postWaiting=function(){if(POST===null||WAIT_REPORTS>=64)return;WAIT_REPORTS+=1;POST({type:"cvm-bridge:document-waiting",bridgeToken:TOKEN,waiting:WAIT_STATE});};var reportWaiting=function(){var waiting=null;for(var waitIndex=0;waitIndex<WAITING.length&&waiting===null;waitIndex+=1)if(WAITING[waitIndex].nodeName==="SCRIPT")waiting=WAITING[waitIndex];if(waiting===null&&WAITING.length>0)waiting=WAITING[0];var state=waiting===null?"none":(waiting.nodeName==="SCRIPT"?"script":"stylesheet")+":"+waitHost(waiting);if(state===WAIT_STATE)return;WAIT_STATE=state;postWaiting();};var settleWaiting=function(settleEvent){var settled=WAITING.indexOf(settleEvent.target);if(settled===-1)return;WAITING.splice(settled,1);reportWaiting();};var DOCUMENT_ADD=document.addEventListener.bind(document);DOCUMENT_ADD("load",settleWaiting,true);DOCUMENT_ADD("error",settleWaiting,true);if(typeof MUTATION_OBSERVER==="function"){var WAIT_OBSERVER=new MUTATION_OBSERVER(function(records){if(document.readyState!=="loading")return;for(var recordIndex=0;recordIndex<records.length;recordIndex+=1){var added=records[recordIndex].addedNodes;for(var addedIndex=0;addedIndex<added.length;addedIndex+=1)if(blocksParse(added[addedIndex]))WAITING.push(added[addedIndex]);}reportWaiting();});WAIT_OBSERVER.observe(document,{childList:true,subtree:true});ADD("DOMContentLoaded",function(){WAIT_OBSERVER.disconnect();WAITING.length=0;reportWaiting();},{once:true});}ADD("message",function(messageEvent){var data=messageEvent.data;if(messageEvent.source!==parent||!data||typeof data!=="object"||data.bridgeToken!==TOKEN)return;if(data.type==="cvm-inner:install-bridge"&&PORT===null){APPLY(STOP,messageEvent,[]);var bridgePort=messageEvent.ports&&messageEvent.ports[0];if(!bridgePort)return;PORT=bridgePort;POST=PORT.postMessage.bind(PORT);CLOSE=PORT.close;for(var pendingIndex=0;pendingIndex<PENDING.length;pendingIndex+=1)POST(PENDING[pendingIndex]);PENDING.length=0;if(WAIT_STATE!=="")postWaiting();PORT.onmessage=function(portEvent){var portData=portEvent.data;if(!portData||typeof portData!=="object"||portData.bridgeToken!==TOKEN)return;if(portData.type!=="cvm-bridge:init-port"||typeof portData.id!=="string")return;var tunnel=portEvent.ports&&portEvent.ports[0];if(!tunnel){reply({type:"cvm-bridge:tunnel-failed",id:portData.id,message:"Missing tunnel port"});return;}var consumed=false;var receiverEvent=new MESSAGE_EVENT("message",{data:{type:"bundle:init-port"},source:null});DEFINE(receiverEvent,"ports",{get:function(){consumed=true;DELIVERY_CONSUMED=true;APPLY(STOP,receiverEvent,[]);return [tunnel];}});try{DELIVERY_EVENT=receiverEvent;DELIVERY_CONSUMED=false;DELIVERY_FAILED=false;DELIVERY_ERROR=undefined;DISPATCH(receiverEvent);DELIVERY_EVENT=null;if(DELIVERY_FAILED)throw DELIVERY_ERROR;if(!consumed)throw new ERROR("Missing bundle tunnel receiver");reply({type:"cvm-bridge:tunnel-ready",id:portData.id});}catch(err){DELIVERY_EVENT=null;try{APPLY(CLOSE,tunnel,[]);}catch{}var errorMessage;try{errorMessage=err&&typeof err==="object"&&typeof err.message==="string"?err.message:STRING(err);}catch{errorMessage="Bundle tunnel receiver failed";}reply({type:"cvm-bridge:tunnel-failed",id:portData.id,message:errorMessage});}};PORT.start();if(document.readyState==="loading")ADD("DOMContentLoaded",reportParsed,{once:true});else reportParsed();if(document.readyState==="complete")reportLoaded();else ADD("load",reportLoaded,{once:true});return;}if(data.type!=="cvm-bridge:confirm-document"||PORT===null||typeof data.id!=="string")return;reply({type:"cvm-bridge:document-confirmed",id:data.id});});ADD("error",function(errorEvent){if(DELIVERY_EVENT===null||!DELIVERY_CONSUMED)return;DELIVERY_FAILED=true;DELIVERY_ERROR=errorEvent.error||new ERROR(errorEvent.message||"Bundle tunnel receiver failed");APPLY(PREVENT,errorEvent,[]);},{capture:true});parent.postMessage({type:"cvm-inner:document-ready",bridgeToken:TOKEN},"*");})();</script><style>html img,html video,html canvas{height:revert-layer}@layer base{:where(button,[role=button],[role=tab],[role=menuitem],[role=option],[role=switch],[role=checkbox],[role=radio],a[href],summary,select,input:is([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=submit],[type=button],[type=reset])){cursor:pointer}:where(:disabled,[aria-disabled=true]){cursor:not-allowed}@media (hover:hover){:where(button,[role=button],[role=tab],[role=menuitem],[role=option]):where(:hover:not(:disabled,[aria-disabled=true])){background-image:linear-gradient(color-mix(in srgb,currentColor 9%,transparent),color-mix(in srgb,currentColor 9%,transparent))}}:where(button,[role=button],[role=tab],[role=menuitem],[role=option]):where(:active:not(:disabled,[aria-disabled=true])){background-image:linear-gradient(color-mix(in srgb,currentColor 16%,transparent),color-mix(in srgb,currentColor 16%,transparent))}:where(:focus-visible){outline:2px solid var(--space-accent,var(--accent,Highlight));outline-offset:2px}:where(body){overflow-wrap:break-word}}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>韓國刷卡回饋紀錄</title>
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f6fa; --ink:#131a26; --muted:#5b6779;
+  --line:#d9dfe9; --navy:#101c30; --navy2:#1b2c49; --accent:#e63b2e; --teal:#0b7a6e;
+  --amber:#b96a00; --amber-bg:#fff3df; --good:#0b7a6e; --good-bg:#e2f3f0;
+  --bad:#c22e22; --bad-bg:#fdecea; --chip:#e9edf4;
+  --dbs:#d7261e; --fubon:#0a6ebd; --richart:#7a3fa0; --sinopac:#0b7a6e;
+  --shadow:0 10px 28px rgba(16,28,48,.10); --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1119; --surface:#151d2a; --surface2:#1a2434; --ink:#eef2f8; --muted:#9aa7ba;
+    --line:#2a3648; --navy:#0a1220; --navy2:#16233a; --accent:#ff5a4d; --teal:#2fc4ae;
+    --amber:#ffb454; --amber-bg:#3a2c14; --good:#2fc4ae; --good-bg:#12332e;
+    --bad:#ff8a7d; --bad-bg:#3d1c18; --chip:#223047;
+    --shadow:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  line-height:1.55; -webkit-text-size-adjust:100%;
+  padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]){min-height:44px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px 28px}
+
+/* ---------- hero / overview ---------- */
+.hero{
+  margin:14px auto 0; max-width:1120px; border-radius:22px; overflow:hidden;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 68%,#27436e 100%);
+  color:#fff; box-shadow:var(--shadow); position:relative;
+}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;
+  border:34px solid rgba(230,59,46,.35)}
+.hero-in{position:relative;z-index:1;padding:20px 18px 16px}
+.hero h1{margin:0 0 2px;font-size:1.45rem;letter-spacing:.02em}
+.hero .sub{margin:0;color:#b9c6dc;font-size:.9rem}
+.hero-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;margin-top:16px}
+.hero-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
+.hero-stat .k{font-size:.78rem;color:#aebdd4;letter-spacing:.06em}
+.hero-stat .v{font-size:1.55rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.hero-stat.big .v{font-size:2rem;color:#ffd9d4}
+.hero-stat .d{font-size:.8rem;color:#b9c6dc;font-variant-numeric:tabular-nums}
+.strategy{
+  margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;padding:12px 14px;font-size:.93rem;
+}
+.strategy b{color:#ffd9d4}
+.strategy ul{margin:6px 0 0;padding-left:1.15em}
+.strategy li{margin:2px 0}
+@media(max-width:640px){
+  .hero{margin:10px 10px 0}
+  .hero-grid{grid-template-columns:1fr 1fr}
+  .hero-stat.big{grid-column:1/-1}
+  .hero-stat .v{font-size:1.3rem}.hero-stat.big .v{font-size:1.9rem}
+}
+
+/* ---------- sections & cards ---------- */
+section{margin-top:18px;scroll-margin-top:14px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
+.sec-head h2{margin:0;font-size:1.18rem}
+.sec-head p{margin:0;color:var(--muted);font-size:.86rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.85rem;font-weight:700;margin-bottom:5px}
+.field .hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface2);
+  font-variant-numeric:tabular-nums;
+}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.frow{grid-template-columns:1fr 1fr;gap:10px}}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  border:1.5px solid var(--line);background:var(--surface);border-radius:11px;
+  padding:10px 16px;font-weight:700;font-size:.95rem;min-height:44px;text-decoration:none;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%}
+.btn.ghost{background:var(--surface2)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:.86rem;border-radius:9px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+.switch-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1.5px solid var(--line);
+  border-radius:11px;background:var(--surface2);cursor:pointer;min-height:48px}
+.switch-row input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
+.switch-row span{font-size:.92rem}
+.switch-row small{display:block;color:var(--muted);font-size:.78rem}
+.twd-preview{font-size:.92rem;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+.twd-preview b{color:var(--ink);font-size:1.05rem}
+.alert{border-radius:11px;padding:11px 13px;font-size:.9rem;margin:0 0 12px;display:none}
+.alert.show{display:block}
+.alert.warn{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.alert.bad{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+.alert.good{background:var(--good-bg);color:var(--good);border:1px solid var(--good)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.chip-btn{border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;
+  padding:7px 14px;min-height:38px;cursor:pointer;font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
+
+/* ---------- calculator ranking ---------- */
+.rank-list{display:grid;gap:10px;margin-top:14px}
+.rank{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface2);position:relative}
+.rank.top{border-color:var(--good);background:var(--good-bg)}
+.rank.na{opacity:.55}
+.rank-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.rank-no{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;flex:none;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+.rank.top .rank-no{background:var(--good)}
+.card-dot{width:11px;height:11px;border-radius:3px;flex:none}
+.rank-name{font-weight:800}
+.rank-net{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.rank-net .n{font-size:1.22rem;font-weight:800}
+.rank-net .p{font-size:.78rem;color:var(--muted)}
+.rank-parts{margin:7px 0 0;padding-left:1.15em;font-size:.88rem;color:var(--muted)}
+.rank-parts li{margin:1px 0;font-variant-numeric:tabular-nums}
+.rank-parts .warn-li{color:var(--amber);font-weight:700}
+.reco{font-size:1rem;font-weight:800;margin:14px 0 0}
+.reco b{color:var(--good)}
+
+/* ---------- caps ---------- */
+.cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cap{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--surface2)}
+.cap h3{margin:0 0 2px;font-size:.98rem;display:flex;align-items:center;gap:8px}
+.cap .period{font-size:.78rem;color:var(--muted)}
+.cap .remain{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 0}
+.cap .detail{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:99px;background:var(--chip);overflow:hidden;margin:9px 0 4px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.bar i.hot{background:var(--accent)}
+.pips{display:flex;gap:6px;margin:9px 0 4px}
+.pip{width:30px;height:12px;border-radius:99px;background:var(--chip)}
+.pip.on{background:var(--accent)}
+
+/* ---------- per-card summary ---------- */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sum{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--surface2)}
+.sum h3{margin:0;font-size:.98rem;display:flex;align-items:center;gap:8px}
+.sum dl{margin:9px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.88rem}
+.sum dt{color:var(--muted)}
+.sum dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- records ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:2 1 160px}.toolbar select{flex:1 1 140px}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px;
+  font-weight:800;font-variant-numeric:tabular-nums}
+.day-head span{color:var(--muted);font-weight:600;font-size:.85rem}
+.rec{border:1.5px solid var(--line);border-left:6px solid var(--chip);border-radius:14px;
+  padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.rec-top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.rec-store{font-weight:800;font-size:1.02rem}
+.rec-amt{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.rec-amt .krw{font-weight:800;font-size:1.05rem}
+.rec-amt .twd{color:var(--muted);font-size:.83rem}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 0}
+.tag{background:var(--chip);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.tag.reward{background:var(--good-bg);color:var(--good)}
+.tag.fee{background:var(--amber-bg);color:var(--amber)}
+.tag.net{background:var(--navy);color:#fff}
+@media(prefers-color-scheme:dark){.tag.net{background:#2c3f5f}}
+.rec-parts{margin:7px 0 0;padding-left:1.15em;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rec-warn{margin:7px 0 0;font-size:.86rem;color:var(--amber);font-weight:700}
+.rec-note{margin:6px 0 0;font-size:.86rem;color:var(--muted)}
+.rec-actions{display:flex;gap:8px;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:30px 14px;border:1.5px dashed var(--line);border-radius:14px}
+.empty b{color:var(--ink);display:block;font-size:1.02rem;margin-bottom:4px}
+
+/* ---------- misc ---------- */
+details.card{padding:0}
+details.card summary{cursor:pointer;font-weight:800;padding:15px 16px;min-height:48px;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"＋";float:right;color:var(--muted)}
+details.card[open] summary::after{content:"－"}
+.details-in{padding:0 16px 16px}
+.rules{font-size:.9rem}
+.rules h3{margin:14px 0 4px;font-size:.98rem}
+.rules ul{margin:4px 0;padding-left:1.2em}
+.rules li{margin:3px 0}
+.note-box{background:var(--amber-bg);border:1px solid var(--amber);color:var(--amber);
+  border-radius:11px;padding:11px 13px;font-size:.9rem;margin-bottom:12px}
+.note-box b{font-weight:800}
+.steps{margin:6px 0;padding-left:1.3em;font-size:.92rem}
+.steps li{margin:4px 0}
+code{background:var(--chip);border-radius:5px;padding:1px 6px;font-size:.86em}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);z-index:50;
+  bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--navy);color:#fff;border-radius:999px;padding:11px 20px;font-weight:700;
+  opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;font-size:.92rem}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--line);display:flex;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bottomnav a{flex:1;text-align:center;padding:11px 2px 9px;color:var(--muted);text-decoration:none;
+  font-size:.82rem;font-weight:700;min-height:48px}
+.bottomnav a:active{color:var(--accent)}
+@media(min-width:861px){.bottomnav{display:none}body{padding-bottom:20px}}
+.foot{color:var(--muted);font-size:.82rem;text-align:center;margin-top:22px;padding:0 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+  <style data-hatch-cvm-bundle="" nonce=""></style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1>韓國刷卡回饋紀錄</h1>
+    <p class="sub">釜山行逐筆記帳 · 回饋、上限、下一筆刷哪張一次看清</p>
+    <div class="hero-grid">
+      <div class="hero-stat big"><div class="k">預估淨回饋（扣海外手續費）</div><div class="v" id="ovNet">NT$0</div><div class="d" id="ovNetRate">尚無紀錄</div></div>
+      <div class="hero-stat"><div class="k">累積消費</div><div class="v" id="ovSpend">NT$0</div><div class="d" id="ovSpendKrw">₩0 · 0 筆</div></div>
+      <div class="hero-stat"><div class="k">預估回饋 / 手續費</div><div class="v" id="ovReward">NT$0</div><div class="d" id="ovFee">手續費 NT$0</div></div>
+    </div>
+    <div class="strategy">
+      <b>一句話策略：</b>每天最高那餐與湊星願集刷的 3 筆給星展，其他大額刷富邦 J 卡、小額刷星展；全程實體卡為主，不用 LINE Pay。
+      <ul>
+        <li>富邦 J 卡加碼門檻：單筆入帳滿 NT$1,000，韓元抓 <b>₩42,000 以上</b>留 JCB 請款日匯率緩衝。</li>
+        <li>星願集刷門檻：單筆滿 NT$888，韓元抓 <b>₩37,000 以上</b>；目前進度 <b id="starProgressTop">2/5</b>，還差 <b id="starNeedTop">3</b> 筆成組。</li>
+        <li>百貨／商場裡的餐廳 MCC 多半掛百貨，<b>不算餐飲</b>，拿不到星展海外餐飲 +10%；最高那餐挑獨立店面。</li>
+        <li>結帳選<b>韓元（KRW）</b>，不要選台幣 DCC。</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 下一筆刷哪張 -->
+  <section id="calc">
+    <div class="sec-head"><h2>下一筆刷哪張</h2><p>依目前已用上限即時排名</p></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="field">
+          <label for="calcKrw">金額（韓元 ₩）</label>
+          <input type="number" id="calcKrw" inputmode="numeric" min="0" step="100">
+          <div class="twd-preview" id="calcTwdPreview">約 <b>NT$1,232</b>（匯率 1 韓元 = 0.02464 台幣） · 已達 J 卡 ₩42,000 緩衝門檻</div>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip-btn" data-amt="10000">₩10,000</button>
+          <button type="button" class="chip-btn" data-amt="37000">₩37,000 星願門檻</button>
+          <button type="button" class="chip-btn" data-amt="42000">₩42,000 J卡門檻</button>
+          <button type="button" class="chip-btn" data-amt="100000">₩100,000</button>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="calcCategory">類別</label>
+            <select id="calcCategory">
+              <option value="dining">餐飲</option>
+              <option value="shopping">購物</option>
+              <option value="transport">交通</option>
+              <option value="convenience">便利商店</option>
+              <option value="medical">醫療／繳費</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="calcPay">付款方式</label>
+            <select id="calcPay">
+              <option value="physical">實體卡</option>
+              <option value="apple">Apple Pay</option>
+              <option value="samsung">Samsung Pay</option>
+              <option value="taipay">台新 Pay+</option>
+              <option value="linepay">LINE Pay</option>
+              <option value="othere">其他電子支付</option>
+            </select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field">
+            <label for="calcDate">日期</label>
+            <input type="date" id="calcDate">
+          </div>
+          <div class="field">
+            <label for="calcStore">店家（選填）</label>
+            <input type="text" id="calcStore" placeholder="例：GS25、DAISO">
+          </div>
+        </div>
+        <label class="switch-row">
+          <input type="checkbox" id="calcKorea">
+          <span>韓國實體店面<small>線上消費取消勾選，加碼多半拿不到</small></span>
+        </label>
+      </div>
+      <div class="card">
+        <p class="reco" id="calcReco" data-dynamic=""></p>
+        <div class="rank-list" id="calcRank" data-dynamic=""></div>
+        <p class="hint" style="color:var(--muted);font-size:.82rem;margin:12px 0 0">
+          排名以「預估回饋 − 海外手續費 1.5%」計算；星願集刷 +2% 要集滿 5 筆才成立，試算先以成組估算並另註未成組金額。點數以 1 點 = NT$1 估算，以銀行入帳為準。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 記一筆 -->
+  <section id="add">
+    <div class="sec-head"><h2 id="formTitle">記一筆</h2><p>刷完馬上記，上限才不會算錯</p></div>
+    <form class="card" id="recForm" autocomplete="off">
+      <div class="alert bad" id="formWarn"></div>
+      <div class="frow">
+        <div class="field">
+          <label for="fDate">日期</label>
+          <input type="date" id="fDate" required="">
+        </div>
+        <div class="field">
+          <label for="fStore">店家</label>
+          <input type="text" id="fStore" placeholder="例：豬肉湯飯、GS25" required="">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label for="fKrw">韓元金額 ₩（可留空）</label>
+          <input type="number" id="fKrw" inputmode="numeric" min="0" step="10" placeholder="37000，可留空先記錄">
+          <div class="twd-preview" id="fTwdPreview"></div>
+          <div class="hint">還不知道金額可先留空記錄，之後按「編輯」補上；未填前回饋、上限與門檻以 0 計算。</div>
+        </div>
+        <div class="field">
+          <label for="fTwdActual">實際入帳台幣（選填）</label>
+          <input type="number" id="fTwdActual" inputmode="decimal" min="0" step="1" placeholder="看到帳單再填，覆寫換算">
+          <div class="hint">JCB 用請款日匯率，入帳後填實際金額最準；韓元留空、只填入帳台幣也能記錄。</div>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label for="fCategory">類別</label>
+          <select id="fCategory">
+            <option value="dining">餐飲</option>
+            <option value="shopping">購物</option>
+            <option value="transport">交通</option>
+            <option value="convenience">便利商店</option>
+            <option value="medical">醫療／繳費</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fCard">卡片</label>
+          <select id="fCard">
+            <option value="dbs">星展 eco</option>
+            <option value="fubon">富邦 J Points</option>
+            <option value="richart">台新 Richart</option>
+            <option value="sinopac">永豐 DAWHO 大大</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fPay">付款方式</label>
+        <select id="fPay">
+          <option value="physical">實體卡</option>
+          <option value="apple">Apple Pay</option>
+          <option value="samsung">Samsung Pay</option>
+          <option value="taipay">台新 Pay+</option>
+          <option value="linepay">LINE Pay</option>
+          <option value="othere">其他電子支付</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="switch-row">
+          <input type="checkbox" id="fKorea">
+          <span>韓國實體店面<small>星展韓國加碼、富邦實體加碼都要勾</small></span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="fNote">備註（選填）</label>
+        <textarea id="fNote" placeholder="例：百貨美食街、幫朋友代買…"></textarea>
+      </div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary" id="submitBtn" style="flex:2">加入紀錄</button>
+        <button type="button" class="btn ghost" id="cancelEditBtn" style="display:none;flex:1">取消編輯</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 上限 -->
+  <section id="caps">
+    <div class="sec-head"><h2>加碼上限還剩多少</h2><p id="capsPeriod" data-dynamic=""></p></div>
+    <div class="cap-grid" id="capGrid" data-dynamic=""></div>
+  </section>
+
+  <!-- 各卡累積 -->
+  <section id="bycard">
+    <div class="sec-head"><h2>各卡累積</h2></div>
+    <div class="sum-grid" id="sumGrid" data-dynamic=""></div>
+  </section>
+
+  <!-- 紀錄 -->
+  <section id="records">
+    <div class="sec-head"><h2>消費紀錄</h2><p id="recCount" data-dynamic=""></p></div>
+    <div class="alert warn" id="richartWarn" data-dynamic=""></div>
+    <div class="toolbar">
+      <input type="text" id="searchBox" placeholder="搜尋店家或備註">
+      <select id="filterCard" aria-label="依卡片篩選">
+        <option value="">全部卡片</option>
+        <option value="dbs">星展 eco</option>
+        <option value="fubon">富邦 J Points</option>
+        <option value="richart">台新 Richart</option>
+        <option value="sinopac">永豐 DAWHO 大大</option>
+      </select>
+    </div>
+    <div id="recordList" data-dynamic=""></div>
+  </section>
+
+  <!-- 規則速查 -->
+  <section id="rules">
+    <details class="card">
+      <summary>回饋規則速查（2026-12 查證）</summary>
+      <div class="details-in rules">
+        <h3>星展 eco（已登錄海外餐飲、星願集刷）</h3>
+        <ul>
+          <li>基本 1% 無上限。韓國實體店面用實體卡／Apple Pay／Samsung Pay 加碼 4%（合計 5%），加碼上限 600 點／月，約刷滿 NT$15,000 用完；LINE Pay／線上只有基本 1%。</li>
+          <li>海外餐飲：每日最高一筆餐飲額外 +10%，單日上限 NT$300、每月 NT$1,000。以 MCC 認定（5811、5812、5814、5462），百貨公司裡的餐廳不算。</li>
+          <li>星願集刷：每集滿 5 筆單筆滿 NT$888 的一般消費，該 5 筆各 +2%，每月上限 NT$500。出發前已累積 2 筆（金額未記入，其 2% 不列入本頁總額），本頁新增的合格交易接續計入。</li>
+          <li>排除項目：醫療院所費用、醫指付、電信資費、水電瓦斯、學雜費、停車費等，不算星願合格交易、也不算基本 1%，刷星展是 0 回饋。</li>
+        </ul>
+        <h3>富邦 J Points（JCB，已登錄 Q4 日韓泰加碼）</h3>
+        <ul>
+          <li>日韓泰基本 3% 無上限；韓國實體面對面單筆滿 NT$1,000 加碼 3%（合計 6%），加碼上限 NT$1,000／季；線上／電子支付無加碼。</li>
+          <li>JCB 以請款日匯率結算（消費後約 2–7 天），簡訊台幣金額只是預估；想拿加碼，韓元抓 ₩42,000 以上留緩衝。</li>
+        </ul>
+        <h3>台新 Richart（已設自動扣繳）</h3>
+        <ul>
+          <li>玩旅刷海外 3.3%（LINE Pay 不算）；台新 Pay+ 於 GS25、DAISO 等合作通路切「Pay著刷」3.8% 且免海外手續費。</li>
+          <li>玩旅刷與 Pay著刷同日只能選一方案，同一天兩種都用會跳警告。</li>
+        </ul>
+        <h3>永豐 DAWHO 大大</h3>
+        <ul><li>海外基本 2%，無加碼，備用卡。</li></ul>
+        <h3>共通</h3>
+        <ul>
+          <li>海外手續費 1.5%（台新 Pay+ 合格交易除外），淨回饋已扣除。</li>
+          <li>結帳選韓元，不要選台幣 DCC。點數以 1 點 = NT$1 估算，實際以銀行入帳為準。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- 設定與備份 -->
+  <section id="settings">
+    <div class="sec-head"><h2>設定、備份與 GitHub</h2></div>
+    <div class="card">
+      <div class="note-box">
+        <b>GitHub 靜態版沒有跨裝置同步：</b>紀錄與設定存在這台裝置這個瀏覽器的 localStorage，換手機、換瀏覽器或清瀏覽資料就不見。重要時先匯出 JSON 備份，換裝置再匯入（合併去重、不覆寫既有紀錄）。
+      </div>
+      <div class="frow">
+        <div class="field">
+          <label for="setRate">匯率（1 韓元 = ? 台幣）</label>
+          <input type="number" id="setRate" step="0.00001" min="0">
+          <div class="hint">預設 0.02464。實際入帳金額填在紀錄裡會覆寫換算。</div>
+        </div>
+        <div class="field">
+          <label for="setPrior">星願集刷出發前已累積筆數</label>
+          <input type="number" id="setPrior" step="1" min="0" max="4">
+          <div class="hint">目前 2 筆（進度 2/5）。這幾筆金額未記入，其 2% 不列入總額。</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="switch-row"><input type="checkbox" id="setDining"><span>星展海外餐飲已登錄<small>關閉後餐飲 +10% 不列入估算</small></span></label>
+      </div>
+      <div class="field">
+        <label class="switch-row"><input type="checkbox" id="setStar"><span>星展星願集刷已登錄<small>關閉後集刷 +2% 不列入估算</small></span></label>
+      </div>
+      <div class="field">
+        <label class="switch-row"><input type="checkbox" id="setFubon"><span>富邦 Q4 日韓泰加碼已登錄<small>關閉後富邦加碼 3% 不列入估算</small></span></label>
+      </div>
+      <div class="btnrow" style="margin-top:6px">
+        <button type="button" class="btn ghost" id="exportBtn">匯出 JSON 備份</button>
+        <button type="button" class="btn ghost" id="importBtn">匯入 JSON（合併）</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button type="button" class="btn" id="downloadHtmlBtn">下載 index.html（放 GitHub 用）</button>
+        <button type="button" class="btn danger" id="clearBtn">清除全部紀錄</button>
+      </div>
+      <h3 style="margin:18px 0 4px">放到 GitHub Pages</h3>
+      <ol class="steps">
+        <li>按上面的「下載 index.html」，得到單一自包含檔案（無外部字型、圖片、CDN，離線也能開）。</li>
+        <li>在 GitHub 建一個 repo（例如 <code>korea-card</code>），把 <code>index.html</code> 上傳到 repo 根目錄。</li>
+        <li>repo 的 Settings → Pages → Source 選 <code>Deploy from a branch</code>，Branch 選 <code>main</code> / <code>(root)</code>，存檔。</li>
+        <li>等一兩分鐘，用 <code>https://你的帳號.github.io/korea-card/</code> 開啟；手機加入主畫面就很好用。</li>
+        <li>repo 就算公開，別人看到的也只是空白頁面——你的紀錄只存在你自己瀏覽器的 localStorage，不會上傳到 GitHub。</li>
+      </ol>
+    </div>
+  </section>
+
+  <p class="foot">回饋為依 2026-12 查證規則的估算，點數 1 點 = NT$1，實際以各銀行入帳與活動條款為準。</p>
+</main>
+
+<nav class="bottomnav" aria-label="快速導覽">
+  <a href="#calc">下一筆</a>
+  <a href="#add">記一筆</a>
+  <a href="#caps">上限</a>
+  <a href="#records">紀錄</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+<script data-hatch-cvm-bundle="" nonce="">(() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  function __accessProp(key) {
+    return this[key];
+  }
+  var __toCommonJS = (from) => {
+    var entry = (__moduleCache ??= new WeakMap).get(from), desc;
+    if (entry)
+      return entry;
+    entry = __defProp({}, "__esModule", { value: true });
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (var key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(entry, key))
+          __defProp(entry, key, {
+            get: __accessProp.bind(from, key),
+            enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+          });
+    }
+    __moduleCache.set(from, entry);
+    return entry;
+  };
+  var __moduleCache;
+
+  // src/prelude.ts
+  var exports_prelude = {};
+
+  // src/tunnel-url.ts
+  var B64_CHUNK = 32768;
+  function computeSelfBaseDir(selfHref) {
+    if (!selfHref)
+      return "";
+    let h = selfHref;
+    const hash = h.indexOf("#");
+    if (hash >= 0)
+      h = h.slice(0, hash);
+    const q = h.indexOf("?");
+    if (q >= 0)
+      h = h.slice(0, q);
+    const slash = h.lastIndexOf("/");
+    return slash >= 0 ? h.slice(0, slash + 1) : "";
+  }
+  function isSelfOriginUrl(u, selfBaseDir, selfHref, objectUrls) {
+    if (!selfBaseDir || !u.startsWith(selfBaseDir))
+      return false;
+    if (u === selfHref)
+      return false;
+    return !objectUrls.has(u);
+  }
+  function isExternalUrl(u, selfBaseDir, selfHref, objectUrls) {
+    if (!u)
+      return false;
+    if (u.startsWith("#"))
+      return true;
+    if (isSelfOriginUrl(u, selfBaseDir, selfHref, objectUrls))
+      return false;
+    if (u.startsWith("data:") || u.startsWith("blob:"))
+      return true;
+    if (u.startsWith("about:") || u.startsWith("javascript:"))
+      return true;
+    if (u.startsWith("//"))
+      return true;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) {
+      return true;
+    }
+    return false;
+  }
+  function ownObjectUrl(scriptUrl, objectUrls) {
+    const href = typeof scriptUrl === "string" ? scriptUrl : scriptUrl instanceof URL ? scriptUrl.href : null;
+    return href !== null && href.startsWith("blob:") && objectUrls.has(href) ? href : null;
+  }
+  var WORKER_TUNNEL_SHIM = [
+    "self.__tunnel=self.__tunnel||{",
+    "fetch:function(){return self.fetch.apply(self,arguments)},",
+    "XHR:self.XMLHttpRequest,WebSocket:self.WebSocket,EventSource:self.EventSource,",
+    "Worker:self.Worker,import:function(s){return import(s)},",
+    "Image:function(w,h){return new Image(w,h)},",
+    "sendBeacon:function(){return false},",
+    "getStyle:function(x){if(x==null)return x;try{return x.style}catch(e){return undefined}},",
+    "setStyle:function(x,n,v){x.style[n]=v},",
+    "setUrlProp:function(x,n,v){x[n]=v;return v},",
+    "setAttr:function(x){return x.setAttribute.apply(x,[].slice.call(arguments,1))},",
+    "setAttrNS:function(x){return x.setAttributeNS.apply(x,[].slice.call(arguments,1))},",
+    "setInnerHTML:function(x,v,w){x[w||'innerHTML']=v},",
+    "setStyleText:function(x,v){x.textContent=v},",
+    "insertAdjacentHTML:function(x,p,v){return x.insertAdjacentHTML(p,v)},",
+    `_importMeta:{url:self.location.href}};
+`
+  ].join("");
+  function isWorkerScriptBlob(obj) {
+    return obj instanceof Blob && (obj.type === "" || /javascript|ecmascript/i.test(obj.type));
+  }
+  function workerScriptBlob(script) {
+    return new Blob([WORKER_TUNNEL_SHIM, script], { type: "text/javascript" });
+  }
+  function normalizeToRelPath(u, selfBaseDir) {
+    let s = u;
+    if (selfBaseDir && s.startsWith(selfBaseDir)) {
+      s = s.slice(selfBaseDir.length);
+    }
+    s = s.replace(/^\.\//, "");
+    s = s.replace(/^\/+/, "");
+    return s;
+  }
+  function blobRequestPath(cacheKey) {
+    if (!cacheKey.startsWith("blobs/"))
+      return cacheKey;
+    const query = cacheKey.indexOf("?");
+    return query < 0 ? cacheKey : cacheKey.slice(0, query);
+  }
+  function blobInner(base, NativeURL) {
+    if (base == null)
+      return null;
+    const s = typeof base === "string" ? base : base instanceof NativeURL ? base.href : String(base);
+    return s.startsWith("blob:") ? s.slice("blob:".length) : null;
+  }
+  var OPAQUE_BLOB_ORIGIN = "https://hatch-cvm-opaque.invalid";
+  function isAbsoluteUrlString(s, NativeURL) {
+    try {
+      new NativeURL(s);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function resolveAgainstBlobBase(u, base, NativeURL) {
+    const inner = blobInner(base, NativeURL);
+    if (inner === null)
+      return null;
+    if (isAbsoluteUrlString(inner, NativeURL)) {
+      return new NativeURL("blob:" + new NativeURL(u, inner).href);
+    }
+    const slash = inner.indexOf("/");
+    const token = slash >= 0 ? inner.slice(0, slash) : inner;
+    const path = slash >= 0 ? inner.slice(slash) : "/";
+    const resolved = new NativeURL(u, OPAQUE_BLOB_ORIGIN + path);
+    return new NativeURL("blob:" + token + resolved.pathname + resolved.search + resolved.hash);
+  }
+  function resolveTunnelUrl(url, base, selfHref, NativeURL) {
+    const u = url == null ? "" : typeof url === "string" ? url : url instanceof NativeURL ? url.href : String(url);
+    const uAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith("//");
+    if (base !== undefined && base !== null && !uAbsolute) {
+      const viaBlob = resolveAgainstBlobBase(u, base, NativeURL);
+      if (viaBlob !== null)
+        return viaBlob;
+      return new NativeURL(u, base);
+    }
+    if (!uAbsolute && selfHref) {
+      const viaBlob = resolveAgainstBlobBase(u, selfHref, NativeURL);
+      if (viaBlob !== null)
+        return viaBlob;
+    }
+    return base === undefined ? new NativeURL(u) : new NativeURL(u, base);
+  }
+  function bytesToBase64(bytes) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    let s = "";
+    for (let i = 0;i < u8.length; i += B64_CHUNK) {
+      s += String.fromCharCode.apply(null, Array.from(u8.subarray(i, i + B64_CHUNK)));
+    }
+    return btoa(s);
+  }
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0;i < bin.length; i++)
+      out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function importMetaUrl(selfHref, selfBaseDir) {
+    return selfBaseDir ? `${selfBaseDir}assets/cvm-bundle.js` : selfHref;
+  }
+
+  // src/download-links.ts
+  function installDownloadLinks(fetchAsset, isExternalUrl, revokeDelayMs) {
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const anchor = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
+      if (!anchor?.hasAttribute("download"))
+        return;
+      const href = anchor.getAttribute("href");
+      if (!href || isExternalUrl(href))
+        return;
+      event.preventDefault();
+      const filename = anchor.download || resourceFilename(href);
+      (async () => {
+        const response = await fetchAsset(href);
+        if (!response.ok) {
+          throw new Error(`Artifact download failed: HTTP ${response.status}`);
+        }
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.hidden = true;
+        document.body.appendChild(link);
+        try {
+          link.click();
+        } finally {
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), revokeDelayMs);
+        }
+      })().catch((error) => reportError(error));
+    });
+  }
+  function resourceFilename(href) {
+    const path = new URL(href, document.baseURI).pathname;
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    try {
+      return decodeURIComponent(name);
+    } catch {
+      return name;
+    }
+  }
+
+  // src/fragment-links.ts
+  function installFragmentLinks() {
+    if (!location.href.startsWith("blob:null/"))
+      return;
+    const NativeURL = URL;
+    const pushState = history.pushState.bind(history);
+    const replaceState = history.replaceState.bind(history);
+    window.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const anchor = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
+      if (!anchor || anchor.hasAttribute("download"))
+        return;
+      const targetName = anchor.getAttribute("target") ?? document.querySelector("base[target]")?.getAttribute("target") ?? "";
+      if (targetName !== "" && targetName.toLowerCase() !== "_self")
+        return;
+      const href = anchor.getAttribute("href");
+      if (!href?.startsWith("#"))
+        return;
+      const oldURL = location.href;
+      const nextURL = new NativeURL(href, oldURL);
+      event.preventDefault();
+      const changed = nextURL.href !== oldURL;
+      if (changed) {
+        pushState(null, "", nextURL.href);
+      } else {
+        replaceState(null, "", nextURL.href);
+      }
+      window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
+      const target = fragmentTarget(nextURL.hash);
+      if (target) {
+        target.scrollIntoView();
+        if (target !== document.documentElement && (target instanceof HTMLElement || target instanceof SVGElement)) {
+          const hadTabIndex = target.hasAttribute("tabindex");
+          if (!hadTabIndex)
+            target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+          if (!hadTabIndex)
+            target.removeAttribute("tabindex");
+        }
+      }
+      if (changed) {
+        queueMicrotask(() => window.dispatchEvent(new HashChangeEvent("hashchange", {
+          oldURL,
+          newURL: nextURL.href
+        })));
+      }
+    });
+  }
+  function fragmentTarget(hash) {
+    const bytes = hash.slice(1).replace(/%([0-9a-f]{2})/gi, (_match, hex) => String.fromCharCode(parseInt(hex, 16)));
+    const fragment = new TextDecoder().decode(Uint8Array.from(bytes, (byte) => byte.charCodeAt(0)));
+    if (fragment === "")
+      return document.documentElement;
+    const idTarget = document.getElementById(fragment);
+    if (idTarget)
+      return idTarget;
+    const namedTarget = Array.from(document.getElementsByName(fragment)).find((node) => node instanceof HTMLAnchorElement);
+    return namedTarget ?? (fragment.toLowerCase() === "top" ? document.documentElement : null);
+  }
+
+  // src/prelude.ts
+  (function installTunnel() {
+    installFragmentLinks();
+    let port = null;
+    let portReadyResolve = null;
+    const portReady = new Promise((res) => {
+      portReadyResolve = res;
+    });
+    const pending = new Map;
+    const openWs = new Map;
+    function newId() {
+      return Math.random().toString(36).slice(2) + "-" + Date.now().toString(36);
+    }
+    function bytesToB64(bytes) {
+      return bytesToBase64(bytes);
+    }
+    function b64ToBytes(b64) {
+      return base64ToBytes(b64);
+    }
+    async function httpReq(method, path, body, headers) {
+      const p = port ?? await portReady;
+      const id = newId();
+      const headerArr = [];
+      if (headers) {
+        const h = new Headers(headers);
+        h.forEach((v, k) => headerArr.push([k, v]));
+      }
+      let bodyB64 = "";
+      if (body != null && body !== "") {
+        let bytes;
+        if (typeof body === "string") {
+          bytes = new TextEncoder().encode(body);
+        } else if (body instanceof ArrayBuffer) {
+          bytes = new Uint8Array(body);
+        } else if (body instanceof Uint8Array) {
+          bytes = body;
+        } else if (body instanceof Blob) {
+          bytes = new Uint8Array(await body.arrayBuffer());
+        } else if (body instanceof FormData) {
+          const boundary = "----HatchBoundary" + Math.random().toString(36).slice(2);
+          let s = "";
+          for (const [k, v] of body.entries()) {
+            s += `--${boundary}\r
+Content-Disposition: form-data; name="${k}"`;
+            if (v instanceof File) {
+              s += `; filename="${v.name}"\r
+Content-Type: ${v.type || "application/octet-stream"}\r
+\r
+`;
+              const fb = new Uint8Array(await v.arrayBuffer());
+              s += new TextDecoder("latin1").decode(fb);
+            } else {
+              s += `\r
+\r
+${v}`;
+            }
+            s += `\r
+`;
+          }
+          s += `--${boundary}--\r
+`;
+          bytes = new TextEncoder().encode(s);
+          headerArr.push([
+            "content-type",
+            `multipart/form-data; boundary=${boundary}`
+          ]);
+        } else {
+          bytes = new TextEncoder().encode(String(body));
+        }
+        bodyB64 = bytesToB64(bytes);
+      }
+      return new Promise((resolve, reject) => {
+        pending.set(id, {
+          resolve: (msg) => {
+            if (msg.error) {
+              reject(new Error(msg.error.message ?? "tunnel error"));
+              return;
+            }
+            resolve({
+              status: msg.status,
+              headers: msg.headers,
+              bytes: msg.bodyB64 ? b64ToBytes(msg.bodyB64) : new Uint8Array(0)
+            });
+          },
+          reject
+        });
+        p.postMessage({
+          type: "http.req",
+          id,
+          method,
+          path,
+          headers: headerArr,
+          bodyB64
+        });
+      });
+    }
+    async function tunnelFetch(input, init) {
+      let urlStr;
+      let method = init?.method ?? "GET";
+      let headers = init?.headers;
+      let body = init?.body;
+      if (input instanceof Request) {
+        urlStr = input.url;
+        method = init?.method ?? input.method;
+        headers = init?.headers ?? input.headers;
+        if (body == null && input.body) {
+          body = await input.arrayBuffer();
+        }
+      } else {
+        urlStr = String(input);
+      }
+      if (isExternalUrl2(urlStr)) {
+        return originalFetch(input, init);
+      }
+      const relPath = normalizeToRelPath2(urlStr);
+      const r = await httpReq(method, relPath, body ?? null, headers);
+      const respHeaders = new Headers;
+      for (const [k, v] of r.headers ?? [])
+        respHeaders.set(k, v);
+      return new Response(r.bytes, {
+        status: r.status,
+        headers: respHeaders
+      });
+    }
+
+    class TunnelWebSocket extends EventTarget {
+      readyState = 0;
+      static CONNECTING = 0;
+      static OPEN = 1;
+      static CLOSING = 2;
+      static CLOSED = 3;
+      CONNECTING = 0;
+      OPEN = 1;
+      CLOSING = 2;
+      CLOSED = 3;
+      url;
+      binaryType = "blob";
+      bufferedAmount = 0;
+      protocol = "";
+      extensions = "";
+      onopen = null;
+      onmessage = null;
+      onclose = null;
+      onerror = null;
+      _id;
+      constructor(urlIn, _protocols) {
+        super();
+        const urlStr = String(urlIn);
+        this.url = urlStr;
+        this._id = newId();
+        openWs.set(this._id, this);
+        const path = normalizeToRelPath2(urlStr);
+        (async () => {
+          const p = port ?? await portReady;
+          p.postMessage({ type: "ws.open", id: this._id, path });
+        })();
+      }
+      _handle(msg) {
+        if (msg.type === "ws.opened") {
+          this.readyState = 1;
+          const ev = new Event("open");
+          this.onopen?.(ev);
+          this.dispatchEvent(ev);
+        } else if (msg.type === "ws.message") {
+          const bytes = msg.dataB64 ? b64ToBytes(msg.dataB64) : new Uint8Array(0);
+          let data;
+          if (msg.binary) {
+            data = this.binaryType === "arraybuffer" ? bytes.buffer : new Blob([bytes]);
+          } else {
+            data = new TextDecoder().decode(bytes);
+          }
+          const ev = new MessageEvent("message", { data });
+          this.onmessage?.(ev);
+          this.dispatchEvent(ev);
+        } else if (msg.type === "ws.closed") {
+          this.readyState = 3;
+          const ev = new CloseEvent("close", {
+            code: msg.code ?? 1000,
+            reason: msg.reason ?? ""
+          });
+          this.onclose?.(ev);
+          this.dispatchEvent(ev);
+          openWs.delete(this._id);
+        } else if (msg.type === "ws.error") {
+          const ev = new Event("error");
+          this.onerror?.(ev);
+          this.dispatchEvent(ev);
+        }
+      }
+      send(data) {
+        (async () => {
+          const p = port ?? await portReady;
+          let bytes;
+          let binary = false;
+          if (typeof data === "string") {
+            bytes = new TextEncoder().encode(data);
+          } else if (data instanceof Blob) {
+            bytes = new Uint8Array(await data.arrayBuffer());
+            binary = true;
+          } else if (data instanceof ArrayBuffer) {
+            bytes = new Uint8Array(data);
+            binary = true;
+          } else if (ArrayBuffer.isView(data)) {
+            bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+            binary = true;
+          } else {
+            bytes = new TextEncoder().encode(String(data));
+          }
+          p.postMessage({
+            type: "ws.send",
+            id: this._id,
+            dataB64: bytesToB64(bytes),
+            binary
+          });
+        })();
+      }
+      close(code, reason) {
+        (async () => {
+          const p = port ?? await portReady;
+          p.postMessage({ type: "ws.close", id: this._id, code, reason });
+        })();
+      }
+      addEventListener(type, listener, options) {
+        super.addEventListener(type, listener, options);
+      }
+    }
+
+    class TunnelXHR extends EventTarget {
+      static UNSENT = 0;
+      static OPENED = 1;
+      static HEADERS_RECEIVED = 2;
+      static LOADING = 3;
+      static DONE = 4;
+      UNSENT = 0;
+      OPENED = 1;
+      HEADERS_RECEIVED = 2;
+      LOADING = 3;
+      DONE = 4;
+      readyState = 0;
+      status = 0;
+      statusText = "";
+      responseText = "";
+      response = null;
+      responseType = "";
+      responseURL = "";
+      withCredentials = false;
+      timeout = 0;
+      upload = new EventTarget;
+      onreadystatechange = null;
+      onload = null;
+      onerror = null;
+      onloadend = null;
+      onabort = null;
+      onprogress = null;
+      ontimeout = null;
+      _method = "GET";
+      _url = "";
+      _reqHeaders = [];
+      _respHeaders = [];
+      _aborted = false;
+      open(method, url) {
+        this._method = method;
+        this._url = url;
+        this.readyState = 1;
+        this.onreadystatechange?.();
+      }
+      setRequestHeader(name, value) {
+        this._reqHeaders.push([name, value]);
+      }
+      getAllResponseHeaders() {
+        return this._respHeaders.map(([k, v]) => `${k}: ${v}`).join(`\r
+`);
+      }
+      getResponseHeader(name) {
+        const lc = name.toLowerCase();
+        const hit = this._respHeaders.find(([k]) => k.toLowerCase() === lc);
+        return hit ? hit[1] : null;
+      }
+      abort() {
+        this._aborted = true;
+        this.readyState = 0;
+      }
+      send(body) {
+        if (isExternalUrl2(this._url)) {
+          const real = new originalXHR;
+          real.open(this._method, this._url);
+          for (const [k, v] of this._reqHeaders)
+            real.setRequestHeader(k, v);
+          real.onload = () => {
+            this.status = real.status;
+            this.responseText = real.responseText;
+            this.response = real.response;
+            this.readyState = 4;
+            this.onreadystatechange?.();
+            this.onload?.();
+            this.onloadend?.();
+            this.dispatchEvent(new Event("load"));
+          };
+          real.onerror = () => {
+            this.onerror?.();
+            this.dispatchEvent(new Event("error"));
+          };
+          real.send(body);
+          return;
+        }
+        const relPath = normalizeToRelPath2(this._url);
+        httpReq(this._method, relPath, body ?? null, this._reqHeaders).then((r) => {
+          if (this._aborted)
+            return;
+          this.status = r.status;
+          this._respHeaders = r.headers ?? [];
+          this.responseText = new TextDecoder().decode(r.bytes);
+          if (this.responseType === "arraybuffer") {
+            this.response = r.bytes.buffer;
+          } else if (this.responseType === "blob") {
+            this.response = new Blob([r.bytes]);
+          } else if (this.responseType === "json") {
+            try {
+              this.response = JSON.parse(this.responseText);
+            } catch {
+              this.response = null;
+            }
+          } else {
+            this.response = this.responseText;
+          }
+          this.readyState = 4;
+          this.onreadystatechange?.();
+          this.onload?.();
+          this.onloadend?.();
+          this.dispatchEvent(new Event("load"));
+        }, () => {
+          if (this._aborted)
+            return;
+          this.onerror?.();
+          this.dispatchEvent(new Event("error"));
+        });
+      }
+    }
+
+    class TunnelEventSource extends EventTarget {
+      static CONNECTING = 0;
+      static OPEN = 1;
+      static CLOSED = 2;
+      readyState = 0;
+      url;
+      withCredentials = false;
+      onopen = null;
+      onmessage = null;
+      onerror = null;
+      constructor(url) {
+        super();
+        this.url = String(url);
+        (async () => {
+          try {
+            const relPath = normalizeToRelPath2(this.url);
+            const r = await httpReq("GET", relPath, null, [
+              ["accept", "text/event-stream"]
+            ]);
+            this.readyState = 1;
+            this.onopen?.(new Event("open"));
+            const text = new TextDecoder().decode(r.bytes);
+            for (const block of text.split(/\n\n/)) {
+              const data = block.split(`
+`).filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join(`
+`);
+              if (data) {
+                const ev = new MessageEvent("message", { data });
+                this.onmessage?.(ev);
+                this.dispatchEvent(ev);
+              }
+            }
+            this.readyState = 2;
+          } catch {
+            this.onerror?.(new Event("error"));
+          }
+        })();
+      }
+      close() {
+        this.readyState = 2;
+      }
+    }
+    const SELF_HREF = (() => {
+      try {
+        return globalThis.location?.href ?? "";
+      } catch {
+        return "";
+      }
+    })();
+    const SELF_BASE_DIR = computeSelfBaseDir(SELF_HREF);
+    const objectUrls = new Set;
+    const objectUrlScripts = new Map;
+    function isSelfOriginUrl2(u) {
+      return isSelfOriginUrl(u, SELF_BASE_DIR, SELF_HREF, objectUrls);
+    }
+    function isExternalUrl2(u) {
+      return isExternalUrl(u, SELF_BASE_DIR, SELF_HREF, objectUrls);
+    }
+    function normalizeToRelPath2(u) {
+      return normalizeToRelPath(u, SELF_BASE_DIR);
+    }
+    const URL_ATTRS = new Set([
+      "src",
+      "srcset",
+      "href",
+      "poster",
+      "action",
+      "formaction",
+      "data",
+      "background",
+      "cite",
+      "longdesc",
+      "usemap",
+      "manifest"
+    ]);
+    const URL_STYLE_PROPS = new Set([
+      "background",
+      "backgroundImage",
+      "background-image",
+      "borderImage",
+      "border-image",
+      "borderImageSource",
+      "border-image-source",
+      "listStyle",
+      "list-style",
+      "listStyleImage",
+      "list-style-image",
+      "cursor",
+      "mask",
+      "maskImage",
+      "mask-image",
+      "webkitMask",
+      "-webkit-mask",
+      "webkitMaskImage",
+      "-webkit-mask-image",
+      "content",
+      "src"
+    ]);
+    const __BLOB_CACHE_MAX = 256;
+    const __BLOB_REVOKE_DELAY_MS = 30000;
+    const blobCache = new Map;
+    const blobStats = {
+      created: 0,
+      revoked: 0,
+      hits: 0,
+      misses: 0,
+      inFlightRevokes: 0
+    };
+    function __evictIfOverCap() {
+      while (blobCache.size > __BLOB_CACHE_MAX) {
+        const oldestKey = blobCache.keys().next().value;
+        if (oldestKey === undefined)
+          break;
+        const ent = blobCache.get(oldestKey);
+        blobCache.delete(oldestKey);
+        blobStats.inFlightRevokes++;
+        const t = setTimeout(() => {
+          ent.url.then((u) => {
+            if (typeof u === "string" && u.startsWith("blob:")) {
+              try {
+                URL.revokeObjectURL(u);
+                blobStats.revoked++;
+              } catch {}
+            }
+          }).catch(() => {}).finally(() => {
+            blobStats.inFlightRevokes--;
+          });
+        }, __BLOB_REVOKE_DELAY_MS);
+        ent.pendingRevoke = t;
+      }
+    }
+    function resolveToBlobUrl(rel) {
+      if (isExternalUrl2(rel))
+        return Promise.resolve(rel);
+      const hashIdx = rel.indexOf("#");
+      const pathPart = hashIdx >= 0 ? rel.slice(0, hashIdx) : rel;
+      const frag = hashIdx >= 0 ? rel.slice(hashIdx) : "";
+      const key = normalizeToRelPath2(pathPart);
+      let ent = blobCache.get(key);
+      if (ent) {
+        if (ent.pendingRevoke != null) {
+          clearTimeout(ent.pendingRevoke);
+          ent.pendingRevoke = undefined;
+          blobStats.inFlightRevokes--;
+        }
+        blobCache.delete(key);
+        blobCache.set(key, ent);
+        blobStats.hits++;
+      } else {
+        blobStats.misses++;
+        const url = httpReq("GET", blobRequestPath(key), null).then((r) => {
+          if (r.status < 200 || r.status >= 300) {
+            throw new Error(`Space resource returned HTTP ${r.status}`);
+          }
+          const ctHeader = r.headers.find(([k]) => k.toLowerCase() === "content-type");
+          const ct = ctHeader?.[1] ?? "application/octet-stream";
+          const blob = new Blob([r.bytes], { type: ct });
+          blobStats.created++;
+          return URL.createObjectURL(blob);
+        }).catch((error) => {
+          if (blobCache.get(key) === ent)
+            blobCache.delete(key);
+          throw error;
+        });
+        ent = { url };
+        blobCache.set(key, ent);
+        __evictIfOverCap();
+      }
+      return frag ? ent.url.then((b) => b + frag) : ent.url;
+    }
+    const HATCH_PIXEL_PREFIX = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+    const HATCH_FRAG = "#hatch=";
+    function isHatchPlaceholder(url) {
+      return url.indexOf(HATCH_PIXEL_PREFIX + HATCH_FRAG) === 0;
+    }
+    function unwrapHatchPlaceholder(url) {
+      if (!isHatchPlaceholder(url))
+        return null;
+      return decodeURIComponent(url.slice((HATCH_PIXEL_PREFIX + HATCH_FRAG).length));
+    }
+    async function rewriteCssTextAsync(text) {
+      const re = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+      const tasks = [];
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        tasks.push({ match: m[0], index: m.index, url: m[2].trim() });
+      }
+      if (tasks.length === 0)
+        return text;
+      const resolved = await Promise.all(tasks.map(async (t) => {
+        if (t.url.startsWith("blob:"))
+          return t.url;
+        const unwrapped = unwrapHatchPlaceholder(t.url);
+        if (unwrapped != null) {
+          try {
+            return await resolveToBlobUrl(unwrapped);
+          } catch {
+            return t.url;
+          }
+        }
+        if (isExternalUrl2(t.url))
+          return t.url;
+        try {
+          return await resolveToBlobUrl(t.url);
+        } catch {
+          return t.url;
+        }
+      }));
+      let out = "";
+      let last = 0;
+      tasks.forEach((t, i) => {
+        out += text.slice(last, t.index);
+        out += `url("${resolved[i]}")`;
+        last = t.index + t.match.length;
+      });
+      out += text.slice(last);
+      return out;
+    }
+    function rewriteCssText(text) {
+      return rewriteCssTextAsync(text);
+    }
+    const mediaSourceLoads = new WeakMap;
+    window.addEventListener("error", (event) => {
+      const source = event.target;
+      if (!event.isTrusted || !(source instanceof HTMLSourceElement) || !(source.parentElement instanceof HTMLMediaElement) || source.hasAttribute("src"))
+        return;
+      const state = mediaSourceLoads.get(source);
+      if (state === "pending" || state === undefined && source.hasAttribute("data-hatch-src")) {
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    function isElement(el) {
+      if (el instanceof Element)
+        return true;
+      const ownerWindow = el?.ownerDocument?.defaultView;
+      return ownerWindow != null && el instanceof ownerWindow.Element;
+    }
+    function setAttr(el, name, value, ...rest) {
+      if (!isElement(el)) {
+        return el.setAttribute(name, value, ...rest);
+      }
+      name = String(name);
+      if (value == null) {
+        if (name.toLowerCase() === "src" && el instanceof HTMLSourceElement) {
+          mediaSourceLoads.set(el, "settled");
+        }
+        try {
+          el.removeAttribute(name);
+        } catch {}
+        return;
+      }
+      const v = String(value);
+      const lcName = name.toLowerCase();
+      const tag = el.tagName?.toUpperCase();
+      if ((tag === "A" || tag === "BASE" || tag === "AREA") && lcName === "href") {
+        el.setAttribute(name, v);
+        return;
+      }
+      if (!URL_ATTRS.has(lcName) && lcName !== "style" && lcName !== "srcset") {
+        el.setAttribute(name, v);
+        return;
+      }
+      if (lcName === "srcset") {
+        const parts = v.split(",").map((s) => s.trim()).filter(Boolean);
+        Promise.all(parts.map(async (p) => {
+          const segs = p.split(/\s+/);
+          const url = segs[0];
+          const rest = segs.slice(1).join(" ");
+          if (isExternalUrl2(url))
+            return p;
+          const resolved = await resolveToBlobUrl(url);
+          return rest ? `${resolved} ${rest}` : resolved;
+        })).then((rebuilt) => {
+          try {
+            el.setAttribute("srcset", rebuilt.join(", "));
+          } catch {}
+        }, () => {
+          try {
+            el.dispatchEvent(new Event("error"));
+          } catch {}
+        });
+        return;
+      }
+      if (URL_ATTRS.has(lcName)) {
+        const isMediaSource = tag === "SOURCE" && lcName === "src";
+        if (isExternalUrl2(v)) {
+          if (isMediaSource)
+            mediaSourceLoads.set(el, "settled");
+          el.setAttribute(name, v);
+          return;
+        }
+        if (isMediaSource)
+          mediaSourceLoads.set(el, "pending");
+        if (tag === "IMG" || tag === "VIDEO" && lcName === "poster") {
+          el.setAttribute(name, TRANSPARENT_PIXEL);
+        }
+        resolveToBlobUrl(v).then((blobUrl) => {
+          if (isMediaSource)
+            mediaSourceLoads.set(el, "settled");
+          try {
+            el.setAttribute(name, blobUrl);
+            if (isMediaSource) {
+              const media = el.parentElement;
+              if (media instanceof HTMLMediaElement && media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+                const nextSibling = el.nextSibling;
+                el.remove();
+                media.insertBefore(el, nextSibling);
+              }
+            }
+          } catch {}
+        }, () => {
+          if (isMediaSource)
+            mediaSourceLoads.set(el, "settled");
+          if (isMediaSource || tag === "IMG") {
+            el.dispatchEvent(new Event("error"));
+          }
+        });
+        return;
+      }
+      if (lcName === "style") {
+        setStyleAttr(el, v);
+        return;
+      }
+      el.setAttribute(name, v);
+    }
+    function setAttrNS(el, ns, name, value, ...rest) {
+      if (!isElement(el)) {
+        return el.setAttributeNS(ns, name, value, ...rest);
+      }
+      name = String(name);
+      if (value == null) {
+        try {
+          el.removeAttributeNS(ns ?? null, name);
+        } catch {}
+        return;
+      }
+      const v = String(value);
+      const lcName = name.split(":").pop().toLowerCase();
+      if (lcName === "href" && URL_ATTRS.has("href")) {
+        if (isExternalUrl2(v)) {
+          el.setAttributeNS(ns ?? null, name, v);
+          return;
+        }
+        resolveToBlobUrl(v).then((blobUrl) => {
+          try {
+            el.setAttributeNS(ns ?? null, name, blobUrl);
+          } catch {}
+        }, () => {});
+        return;
+      }
+      try {
+        el.setAttributeNS(ns ?? null, name, v);
+      } catch {}
+    }
+    function setUrlProp(el, name, value) {
+      if (isElement(el)) {
+        setAttr(el, name.toLowerCase(), value);
+      } else {
+        el[name] = value;
+      }
+      return value;
+    }
+    const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+    const HTML_TAG_ATTRS = {
+      img: ["src", "srcset", "poster"],
+      image: ["href"],
+      video: ["src", "poster"],
+      audio: ["src"],
+      source: ["src", "srcset"],
+      script: ["src"],
+      link: ["href"],
+      iframe: ["src"],
+      embed: ["src"],
+      object: ["data"],
+      track: ["src"],
+      input: ["src"],
+      form: ["action"],
+      button: ["formaction"],
+      use: ["href"]
+    };
+    function rewriteHtmlString(html) {
+      return html.replace(/<([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*)>/g, (m, tag, attrs) => {
+        const lc = String(tag).toLowerCase();
+        const candidates = HTML_TAG_ATTRS[lc];
+        if (!candidates)
+          return m;
+        let out = attrs;
+        for (const a of candidates) {
+          const re = new RegExp(`\\b${a}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
+          const matched = out.match(re);
+          if (!matched)
+            continue;
+          const value = matched[2] ?? matched[3] ?? matched[4] ?? "";
+          if (isExternalUrl2(value))
+            continue;
+          out = out.replace(re, `data-hatch-${a}="${value.replace(/"/g, "&quot;")}"`);
+        }
+        const styleRe = /\bstyle\s*=\s*("([^"]*)"|'([^']*)')/i;
+        const sm = out.match(styleRe);
+        if (sm) {
+          const value = sm[2] ?? sm[3] ?? "";
+          if (value.includes("url(")) {
+            out = out.replace(styleRe, `data-hatch-style="${value.replace(/"/g, "&quot;")}"`);
+          }
+        }
+        return `<${tag}${out}>`;
+      });
+    }
+    const HTML_URL_ATTRS_BY_TAG = {
+      IMG: ["src", "srcset", "poster"],
+      IMAGE: ["href"],
+      VIDEO: ["src", "poster"],
+      AUDIO: ["src"],
+      SOURCE: ["src", "srcset"],
+      SCRIPT: ["src"],
+      LINK: ["href"],
+      IFRAME: ["src"],
+      EMBED: ["src"],
+      OBJECT: ["data"],
+      TRACK: ["src"],
+      INPUT: ["src"],
+      FORM: ["action"],
+      BUTTON: ["formaction"],
+      USE: ["href", "xlink:href"]
+    };
+    function rewriteSubtreeForTunnel(root) {
+      if (!root)
+        return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+      let n = walker.currentNode;
+      if (root.nodeType === 1)
+        processOne(root);
+      while (n = walker.nextNode()) {
+        processOne(n);
+      }
+    }
+    function processOne(el) {
+      const tag = (el.tagName ?? "").toUpperCase();
+      const attrs = HTML_URL_ATTRS_BY_TAG[tag];
+      if (attrs) {
+        for (const a of attrs) {
+          const v = el.getAttribute(a);
+          if (v == null)
+            continue;
+          if (isExternalUrl2(v))
+            continue;
+          el.setAttribute("data-hatch-" + a, v);
+          el.removeAttribute(a);
+        }
+      }
+      const style = el.getAttribute("style");
+      if (style && style.includes("url(")) {
+        el.setAttribute("data-hatch-style", style);
+        el.removeAttribute("style");
+      }
+    }
+    function parseAndCleanHtml(html) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html;
+      rewriteSubtreeForTunnel(tpl.content);
+      return tpl.content;
+    }
+    function setInnerHTML(el, html, which = "innerHTML") {
+      const s = html == null ? "" : String(html);
+      if (which === "innerHTML" && typeof el.tagName === "string" && el.tagName.toUpperCase() === "TEMPLATE") {
+        try {
+          el.innerHTML = s;
+        } catch {}
+        return;
+      }
+      if (which === "outerHTML") {
+        const frag = parseAndCleanHtml(s);
+        const wrap = document.createElement("div");
+        wrap.appendChild(frag);
+        try {
+          el.outerHTML = wrap.innerHTML;
+        } catch {}
+        queueMicrotask(() => processDataHatchAttrs(document.body));
+        return;
+      }
+      const frag = parseAndCleanHtml(s);
+      try {
+        while (el.firstChild)
+          el.removeChild(el.firstChild);
+        el.appendChild(frag);
+      } catch {}
+      queueMicrotask(() => processDataHatchAttrs(el));
+    }
+    function insertAdjacentHTMLT(el, position, html) {
+      const s = html == null ? "" : String(html);
+      const frag = parseAndCleanHtml(s);
+      const wrap = document.createElement("template");
+      wrap.content.appendChild(frag);
+      try {
+        el.insertAdjacentHTML(position, wrap.innerHTML);
+      } catch {}
+      queueMicrotask(() => processDataHatchAttrs(document.body));
+    }
+    function processDataHatchAttrs(root) {
+      const SELECTORS = "[data-hatch-src], [data-hatch-href], [data-hatch-srcset], [data-hatch-poster], [data-hatch-action], [data-hatch-data], [data-hatch-style]";
+      root.querySelectorAll(SELECTORS).forEach((el) => {
+        const attrs = el.getAttributeNames();
+        for (const a of attrs) {
+          if (!a.startsWith("data-hatch-"))
+            continue;
+          const real = a.slice("data-hatch-".length);
+          const value = el.getAttribute(a) ?? "";
+          el.removeAttribute(a);
+          if (real === "style")
+            setStyleAttr(el, value);
+          else
+            setAttr(el, real, value);
+        }
+      });
+    }
+    const styleProxyCache = new WeakMap;
+    function getStyle(el) {
+      if (el == null)
+        return el;
+      let real;
+      try {
+        real = el.style;
+      } catch {
+        return;
+      }
+      if (real == null || typeof real !== "object" && typeof real !== "function") {
+        return real;
+      }
+      let proxy = styleProxyCache.get(real);
+      if (proxy)
+        return proxy;
+      proxy = new Proxy(real, {
+        get(target, prop, _receiver) {
+          const v = Reflect.get(target, prop, target);
+          if (typeof v === "function")
+            return v.bind(target);
+          return v;
+        },
+        set(target, prop, value) {
+          if (typeof prop === "string") {
+            setStyle(el, prop, value);
+            return true;
+          }
+          return Reflect.set(target, prop, value, target);
+        }
+      });
+      styleProxyCache.set(real, proxy);
+      return proxy;
+    }
+    function setStyle(el, propName, value) {
+      const v = value == null ? "" : String(value);
+      if (propName.startsWith("--")) {
+        rewriteCssText(v).then((rewritten) => {
+          try {
+            el.style.setProperty(propName, rewritten);
+          } catch {}
+        });
+        return;
+      }
+      if (URL_STYLE_PROPS.has(propName) && v.includes("url(")) {
+        rewriteCssText(v).then((rewritten) => {
+          try {
+            el.style[propName] = rewritten;
+          } catch {}
+        });
+        return;
+      }
+      try {
+        el.style[propName] = v;
+      } catch {}
+    }
+    function setStyleAttr(el, attrValue) {
+      if (!attrValue.includes("url(")) {
+        el.setAttribute("style", attrValue);
+        return;
+      }
+      rewriteCssText(attrValue).then((rewritten) => {
+        try {
+          el.setAttribute("style", rewritten);
+        } catch {}
+      });
+    }
+    function setStyleText(styleEl, text) {
+      if (!(styleEl instanceof HTMLStyleElement)) {
+        try {
+          styleEl.textContent = text;
+        } catch {}
+        return;
+      }
+      if (!text.includes("url(")) {
+        styleEl.textContent = text;
+        return;
+      }
+      rewriteCssText(text).then((rewritten) => {
+        try {
+          styleEl.textContent = rewritten;
+        } catch {}
+      });
+    }
+    function tunnelImage(_w, _h) {
+      const img = new originalImage;
+      const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+      if (desc?.set) {
+        const origSet = desc.set;
+        const origGet = desc.get;
+        Object.defineProperty(img, "src", {
+          configurable: true,
+          get() {
+            return origGet.call(img);
+          },
+          set(v) {
+            if (v == null)
+              return origSet.call(img, "");
+            const s = String(v);
+            if (isExternalUrl2(s))
+              return origSet.call(img, s);
+            resolveToBlobUrl(s).then((b) => origSet.call(img, b), () => origSet.call(img, s));
+          }
+        });
+      }
+      return img;
+    }
+    function tunnelSendBeacon(url, data) {
+      tunnelFetch(url, { method: "POST", body: data, keepalive: true }).catch(() => {});
+      return true;
+    }
+    function tunnelWorker(url, options) {
+      const own = ownObjectUrl(url, objectUrls);
+      if (own === null || typeof originalWorker !== "function") {
+        throw new Error("[__tunnel] new Worker() is not supported in Muse Spaces.");
+      }
+      const script = objectUrlScripts.get(own);
+      return new originalWorker(script === undefined ? own : originalCreateObjectURL(workerScriptBlob(script)), options);
+    }
+    function tunnelImport(spec) {
+      throw new Error("[__tunnel] dynamic import() of '" + String(spec) + "' is not supported in Muse Spaces.");
+    }
+    function installCssObserver() {
+      try {
+        const proto = window.CSSStyleSheet?.prototype;
+        if (proto) {
+          const origInsertRule = proto.insertRule;
+          proto.insertRule = function(rule, index) {
+            if (typeof rule === "string" && rule.includes("url(")) {
+              const idx = origInsertRule.call(this, rule, index);
+              rewriteCssText(rule).then((rewritten) => {
+                if (rewritten !== rule) {
+                  try {
+                    this.deleteRule(idx);
+                    origInsertRule.call(this, rewritten, idx);
+                  } catch {}
+                }
+              });
+              return idx;
+            }
+            return origInsertRule.call(this, rule, index);
+          };
+          const origReplace = proto.replace;
+          if (origReplace) {
+            proto.replace = function(text) {
+              if (typeof text === "string" && text.includes("url(")) {
+                return rewriteCssText(text).then((rewritten) => origReplace.call(this, rewritten));
+              }
+              return origReplace.call(this, text);
+            };
+          }
+          const origReplaceSync = proto.replaceSync;
+          if (origReplaceSync) {
+            proto.replaceSync = function(text) {
+              if (typeof text === "string" && text.includes("url(")) {
+                const ret = origReplaceSync.call(this, text);
+                rewriteCssText(text).then((rewritten) => {
+                  try {
+                    origReplaceSync.call(this, rewritten);
+                  } catch {}
+                });
+                return ret;
+              }
+              return origReplaceSync.call(this, text);
+            };
+          }
+        }
+      } catch (e) {}
+      function sweepSheet(sheet) {
+        try {
+          const rules = sheet.cssRules;
+          for (let i = 0;i < rules.length; i++) {
+            const rule = rules[i];
+            const txt = rule.cssText;
+            if (txt && (txt.includes(HATCH_FRAG) || txt.includes("url(") && !/url\(\s*["']?(blob:|https?:|data:image\/gif;base64,R0)/.test(txt))) {
+              rewriteCssText(txt).then((rewritten) => {
+                if (rewritten !== txt) {
+                  try {
+                    sheet.deleteRule(i);
+                    sheet.insertRule(rewritten, i);
+                  } catch {}
+                }
+              });
+            }
+          }
+        } catch {}
+      }
+      function sweepAll() {
+        for (const sheet of Array.from(document.styleSheets)) {
+          sweepSheet(sheet);
+        }
+      }
+      const mo = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          for (const node of Array.from(m.addedNodes)) {
+            if (node instanceof HTMLStyleElement) {
+              const txt = node.textContent ?? "";
+              if (txt.includes("url(")) {
+                rewriteCssText(txt).then((rewritten) => {
+                  if (rewritten !== txt) {
+                    try {
+                      node.textContent = rewritten;
+                    } catch {}
+                  }
+                });
+              }
+            } else if (node instanceof HTMLLinkElement && node.rel === "stylesheet") {
+              node.addEventListener("load", () => sweepSheet(node.sheet), { once: true });
+            }
+          }
+        }
+      });
+      mo.observe(document, { subtree: true, childList: true });
+      Promise.resolve().then(sweepAll);
+      setTimeout(sweepAll, 0);
+      setTimeout(sweepAll, 50);
+      setTimeout(sweepAll, 250);
+    }
+    function rewriteAuthoredHtml() {
+      const SELECTORS = "[data-hatch-src], [data-hatch-href], [data-hatch-srcset]";
+      document.querySelectorAll(SELECTORS).forEach((el) => {
+        const src = el.getAttribute("data-hatch-src");
+        const href = el.getAttribute("data-hatch-href");
+        const srcset = el.getAttribute("data-hatch-srcset");
+        if (src)
+          setAttr(el, "src", src);
+        if (href)
+          setAttr(el, "href", href);
+        if (srcset)
+          setAttr(el, "srcset", srcset);
+      });
+    }
+    let historyUrlWarned = false;
+    function warnHistoryUrlDropped(method, url) {
+      if (url === undefined || url === null)
+        return;
+      if (historyUrlWarned)
+        return;
+      historyUrlWarned = true;
+      try {
+        console.warn("[__tunnel] history." + method + "() was called with a URL; the URL was ignored. A Muse web artifact " + "renders in an opaque origin with no navigable URL of its own, so " + "the browser rejects any URL change. State kept in the URL will not " + "persist or survive a reload — keep it in component state, or in " + "the artifact's database through a server action.");
+      } catch {}
+    }
+    const originalFetch = globalThis.fetch?.bind(globalThis) ?? (() => {
+      throw new Error("no native fetch");
+    });
+    const originalXHR = globalThis.XMLHttpRequest;
+    const originalWorker = globalThis.Worker;
+    const originalCreateObjectURL = URL.createObjectURL.bind(URL);
+    const originalImage = globalThis.Image;
+    const tunnel = {
+      fetch: tunnelFetch,
+      XHR: TunnelXHR,
+      WebSocket: TunnelWebSocket,
+      EventSource: TunnelEventSource,
+      Image: tunnelImage,
+      Worker: tunnelWorker,
+      import: tunnelImport,
+      sendBeacon: tunnelSendBeacon,
+      setAttr,
+      setAttrNS,
+      setUrlProp,
+      setStyle,
+      getStyle,
+      setStyleAttr,
+      setStyleText,
+      setInnerHTML,
+      insertAdjacentHTML: insertAdjacentHTMLT,
+      rewriteCssText,
+      resolveToBlobUrl,
+      processDataHatchAttrs,
+      rewriteHtmlString,
+      _resolveUrlString: (v) => v,
+      _resolveCssValue: (v) => v,
+      _resolveCssText: (v) => v,
+      _resolveStyleProp: (v) => v,
+      _importMeta: {
+        get url() {
+          return importMetaUrl(SELF_HREF, SELF_BASE_DIR);
+        }
+      },
+      _state: {
+        get port() {
+          return port;
+        },
+        get inFlight() {
+          return pending.size;
+        },
+        get blobCacheSize() {
+          return blobCache.size;
+        },
+        get blobStats() {
+          return { ...blobStats };
+        }
+      }
+    };
+    globalThis.__tunnel = tunnel;
+    window.__tunnel = tunnel;
+    try {
+      globalThis.fetch = tunnelFetch;
+      window.fetch = tunnelFetch;
+      globalThis.XMLHttpRequest = TunnelXHR;
+      window.XMLHttpRequest = TunnelXHR;
+      globalThis.WebSocket = TunnelWebSocket;
+      window.WebSocket = TunnelWebSocket;
+      globalThis.EventSource = TunnelEventSource;
+      window.EventSource = TunnelEventSource;
+      const nav = globalThis.navigator;
+      if (nav && typeof nav.sendBeacon === "function") {
+        nav.sendBeacon = (url, data) => tunnelSendBeacon(url, data);
+      }
+      const NativeURL = globalThis.URL;
+      const TunnelURL = function(url, base) {
+        return resolveTunnelUrl(url, base, SELF_HREF, NativeURL);
+      };
+      TunnelURL.prototype = NativeURL.prototype;
+      for (const k of Object.getOwnPropertyNames(NativeURL)) {
+        if (k === "prototype" || k === "length" || k === "name")
+          continue;
+        try {
+          TunnelURL[k] = NativeURL[k];
+        } catch {}
+      }
+      globalThis.URL = TunnelURL;
+      window.URL = TunnelURL;
+    } catch {}
+    try {
+      const hist = globalThis.history;
+      if (hist && typeof hist.pushState === "function" && typeof hist.replaceState === "function") {
+        const nativePushState = hist.pushState.bind(hist);
+        const nativeReplaceState = hist.replaceState.bind(hist);
+        hist.pushState = function(state, title, url) {
+          warnHistoryUrlDropped("pushState", url);
+          return nativePushState(state, title ?? "");
+        };
+        hist.replaceState = function(state, title, url) {
+          warnHistoryUrlDropped("replaceState", url);
+          return nativeReplaceState(state, title ?? "");
+        };
+      }
+    } catch {}
+    try {
+      const nativeCreateObjectURL = URL.createObjectURL.bind(URL);
+      const nativeRevokeObjectURL = URL.revokeObjectURL.bind(URL);
+      URL.createObjectURL = function(obj) {
+        const created = nativeCreateObjectURL(obj);
+        try {
+          objectUrls.add(created);
+          if (isWorkerScriptBlob(obj))
+            objectUrlScripts.set(created, obj);
+        } catch {}
+        return created;
+      };
+      URL.revokeObjectURL = function(objectUrl) {
+        try {
+          objectUrls.delete(objectUrl);
+          objectUrlScripts.delete(objectUrl);
+        } catch {}
+        nativeRevokeObjectURL(objectUrl);
+      };
+    } catch {}
+    const announceEpoch = Math.random().toString(36).slice(2) + "-" + Date.now().toString(36);
+    let announceTimer = null;
+    function announce() {
+      try {
+        window.parent.postMessage({ type: "bundle:ready", epoch: announceEpoch }, "*");
+      } catch {}
+    }
+    function startAnnouncing() {
+      announce();
+      announceTimer = setInterval(() => {
+        if (port != null) {
+          if (announceTimer != null)
+            clearInterval(announceTimer);
+          announceTimer = null;
+          return;
+        }
+        announce();
+      }, 120);
+    }
+    function onParentMessage(ev) {
+      const data = ev.data;
+      if (!data || typeof data !== "object")
+        return;
+      if (data.type === "bundle:init-port" && ev.ports && ev.ports[0]) {
+        if (port != null)
+          return;
+        if (announceTimer != null) {
+          clearInterval(announceTimer);
+          announceTimer = null;
+        }
+        port = ev.ports[0];
+        port.onmessage = (pe) => {
+          const msg = pe.data;
+          if (!msg || typeof msg !== "object")
+            return;
+          if (msg.type === "http.res") {
+            const ent = pending.get(msg.id);
+            if (ent) {
+              pending.delete(msg.id);
+              ent.resolve(msg);
+            }
+          } else if (msg.type === "ws.opened" || msg.type === "ws.message" || msg.type === "ws.closed" || msg.type === "ws.error") {
+            openWs.get(msg.id)?._handle(msg);
+          }
+        };
+        port.start?.();
+        portReadyResolve?.(port);
+        installCssObserver();
+        rewriteAuthoredHtml();
+        try {
+          window.parent.postMessage({ type: "bundle:port-attached" }, "*");
+        } catch {}
+      }
+    }
+    window.addEventListener("message", onParentMessage);
+    installDownloadLinks(tunnelFetch, isExternalUrl2, __BLOB_REVOKE_DELAY_MS);
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      startAnnouncing();
+    } else {
+      document.addEventListener("DOMContentLoaded", startAnnouncing);
+    }
+  })();
+})();
+
+;
+(function () {
+  "use strict";
+
+  var LS_KEY = "korea-card-rewards-v1";
+  var CARDS = {
+    dbs: {
+      name: "星展 eco",
+      color: "var(--dbs)"
+    },
+    fubon: {
+      name: "富邦 J Points",
+      color: "var(--fubon)"
+    },
+    richart: {
+      name: "台新 Richart",
+      color: "var(--richart)"
+    },
+    sinopac: {
+      name: "永豐 DAWHO 大大",
+      color: "var(--sinopac)"
+    }
+  };
+  var CATS = {
+    dining: "餐飲",
+    shopping: "購物",
+    transport: "交通",
+    convenience: "便利商店",
+    medical: "醫療／繳費",
+    other: "其他"
+  };
+  var PAYS = {
+    physical: "實體卡",
+    apple: "Apple Pay",
+    samsung: "Samsung Pay",
+    taipay: "台新 Pay+",
+    linepay: "LINE Pay",
+    othere: "其他電子支付"
+  };
+  var DEFAULT_SETTINGS = {
+    rate: 0.02464,
+    priorStar: 2,
+    dining: true,
+    star: true,
+    fubonBonus: true
+  };
+  var state = load();
+  var editingId = null;
+  var deleteArmId = null;
+  var clearArmed = false;
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        return {
+          settings: Object.assign({}, DEFAULT_SETTINGS, parsed.settings || {}),
+          records: Array.isArray(parsed.records) ? parsed.records : []
+        };
+      }
+    } catch (e) {}
+    return {
+      settings: Object.assign({}, DEFAULT_SETTINGS),
+      records: []
+    };
+  }
+  function save() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+  function $(id) {
+    return document.getElementById(id);
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c];
+    });
+  }
+  function fmtNT(n) {
+    return "NT$" + Math.round(n).toLocaleString("zh-TW");
+  }
+  function fmtKRW(n) {
+    return "₩" + Math.round(n).toLocaleString("zh-TW");
+  }
+  function fmtPct(n) {
+    return (Math.round(n * 10) / 10).toString().replace(/\.0$/, "") + "%";
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function monthKey(dateStr) {
+    return (dateStr || "").slice(0, 7);
+  }
+  function quarterKey(dateStr) {
+    var m = parseInt((dateStr || "").slice(5, 7), 10) || 1;
+    return (dateStr || "").slice(0, 4) + "-Q" + Math.ceil(m / 3);
+  }
+  function twdOf(rec) {
+    if (rec.twdActual != null && rec.twdActual !== "" && isFinite(rec.twdActual)) return Number(rec.twdActual);
+    return Number(rec.krw || 0) * state.settings.rate;
+  }
+  function isTaipayEligible(rec) {
+    if (rec.card !== "richart" || rec.pay !== "taipay") return false;
+    if (rec.category === "convenience" || rec.category === "shopping") return true;
+    return /gs\s?25|daiso|大創/i.test(rec.store || "");
+  }
+  function richartMode(rec) {
+    if (rec.card !== "richart") return null;
+    if (rec.pay === "taipay") return "pay";
+    if (rec.pay === "linepay") return null;
+    return "travel";
+  }
+  function starEligible(rec, twd) {
+    return state.settings.star && rec.card === "dbs" && rec.category !== "medical" && twd >= 888;
+  }
+  function diningEligible(rec) {
+    return state.settings.dining && rec.card === "dbs" && rec.category === "dining" && rec.korea && (rec.pay === "physical" || rec.pay === "apple" || rec.pay === "samsung");
+  }
+  function computeAll() {
+    var s = state.settings;
+    var sorted = state.records.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    });
+    var winnerByDate = {};
+    sorted.forEach(function (rec) {
+      if (!diningEligible(rec)) return;
+      var t = twdOf(rec);
+      if (t <= 0) return;
+      var cur = winnerByDate[rec.date];
+      if (!cur || t > cur.twd) winnerByDate[rec.date] = {
+        id: rec.id,
+        twd: t
+      };
+    });
+    var eligible = sorted.filter(function (rec) {
+      return starEligible(rec, twdOf(rec));
+    });
+    var prior = Math.max(0, Math.min(4, parseInt(s.priorStar, 10) || 0));
+    var totalStar = prior + eligible.length;
+    var completedGroups = Math.floor(totalStar / 5);
+    var starDone = {};
+    eligible.forEach(function (rec, i) {
+      var pos = prior + i;
+      if (Math.floor(pos / 5) < completedGroups) starDone[rec.id] = true;
+    });
+    var pools = {
+      dbsKorea: {},
+      dbsDining: {},
+      fubon: {},
+      star: {}
+    };
+    function take(pool, key, cap, want) {
+      var used = pool[key] || 0;
+      var got = Math.max(0, Math.min(want, cap - used));
+      pool[key] = used + got;
+      return got;
+    }
+    var results = {};
+    sorted.forEach(function (rec) {
+      var twd = twdOf(rec);
+      var parts = [],
+        warnings = [],
+        reward = 0;
+      var fee = twd * 0.015;
+      var pending = !(twd > 0);
+      function add(label, amount) {
+        parts.push({
+          label: label,
+          amount: amount
+        });
+        reward += amount;
+      }
+      if (rec.card === "dbs") {
+        if (rec.category === "medical") {
+          add("醫療／繳費排除項目，星展 0 回饋", 0);
+          warnings.push("醫療院所、醫指付、電信資費、水電瓦斯、學雜費、停車費等排除：不算星願集刷、也不算基本 1%。");
+        } else {
+          add("基本 1%", twd * 0.01);
+          if (rec.korea && (rec.pay === "physical" || rec.pay === "apple" || rec.pay === "samsung")) {
+            var want = twd * 0.04;
+            var got = take(pools.dbsKorea, monthKey(rec.date), 600, want);
+            add("韓國實體加碼 4%（月上限 600 點）", got);
+            if (got < want - 0.5) warnings.push("星展韓國加碼月上限 600 點已用完或不足，這筆加碼被截斷。");
+          } else if (rec.pay === "linepay" || rec.pay === "othere" || rec.pay === "taipay") {
+            warnings.push("電子支付／線上只有基本 1%，沒有韓國實體加碼 4%。");
+          } else if (!rec.korea) {
+            warnings.push("非韓國實體店面，沒有韓國加碼 4%。");
+          }
+          if (diningEligible(rec)) {
+            if (winnerByDate[rec.date] && winnerByDate[rec.date].id === rec.id) {
+              var dwant = Math.min(twd * 0.10, 300);
+              var dgot = take(pools.dbsDining, monthKey(rec.date), 1000, dwant);
+              add("海外餐飲每日最高一筆 +10%（單日上限 NT$300）", dgot);
+              if (dgot < dwant - 0.5) warnings.push("星展海外餐飲月上限 NT$1,000 已用完或不足。");
+            } else if (!pending) {
+              warnings.push("當日已有金額更高的星展餐飲，這筆不是每日最高一筆，沒有餐飲 +10%。");
+            }
+          } else if (rec.category === "dining" && s.dining) {
+            warnings.push("餐飲 +10% 要韓國實體店面刷實體卡／Apple Pay／Samsung Pay，且 MCC 為餐飲（百貨美食街不算）。");
+          }
+          if (starEligible(rec, twd)) {
+            if (starDone[rec.id]) {
+              var swant = twd * 0.02;
+              var sgot = take(pools.star, monthKey(rec.date), 500, swant);
+              add("星願集刷成組 +2%（月上限 NT$500）", sgot);
+              if (sgot < swant - 0.5) warnings.push("星願集刷月上限 NT$500 已用完或不足。");
+            } else {
+              warnings.push("星願集刷合格交易（滿 NT$888），集滿 5 筆成組後這筆才有 +2%。");
+            }
+          }
+        }
+      } else if (rec.card === "fubon") {
+        add("日韓泰基本 3%", twd * 0.03);
+        if (s.fubonBonus && rec.korea && rec.pay === "physical" && twd >= 1000) {
+          var fwant = twd * 0.03;
+          var fgot = take(pools.fubon, quarterKey(rec.date), 1000, fwant);
+          add("實體單筆滿 NT$1,000 加碼 3%（季上限 NT$1,000）", fgot);
+          if (fgot < fwant - 0.5) warnings.push("富邦加碼季上限 NT$1,000 已用完或不足。");
+          if (Number(rec.krw || 0) < 42000 && (rec.twdActual == null || rec.twdActual === "")) warnings.push("韓元未達 ₩42,000，JCB 請款日匯率若下滑，入帳可能掉到 NT$1,000 以下、加碼整筆消失；填實際入帳金額後以實際為準。");
+        } else if (s.fubonBonus && rec.korea && rec.pay === "physical" && twd > 0 && twd < 1000) {
+          warnings.push("未達單筆 NT$1,000，沒有加碼 3%（韓元抓 ₩42,000 以上較保險）。");
+        } else if (rec.pay !== "physical") {
+          warnings.push("富邦加碼以實體卡面對面估算，電子支付／線上無加碼。");
+        }
+      } else if (rec.card === "richart") {
+        if (rec.pay === "taipay") {
+          if (isTaipayEligible(rec)) {
+            add("台新 Pay+ Pay著刷 3.8%（免海外手續費）", twd * 0.038);
+            fee = 0;
+          } else {
+            add("台新 Pay+ 非合作通路，估算不列入回饋", 0);
+            warnings.push("Pay著刷 3.8% 限 GS25、DAISO 等合作通路；類別或店家看起來不符合，請確認通路。");
+          }
+        } else if (rec.pay === "linepay") {
+          add("LINE Pay 不算玩旅刷，估算 0 回饋", 0);
+          warnings.push("Richart 玩旅刷排除 LINE Pay，這筆估算沒有回饋。");
+        } else {
+          add("玩旅刷海外 3.3%", twd * 0.033);
+        }
+      } else if (rec.card === "sinopac") {
+        add("海外基本 2%", twd * 0.02);
+      }
+      if (rec.pay === "taipay" && rec.card !== "richart") warnings.push("台新 Pay+ 只能搭配 Richart，這筆付款方式與卡片對不上，請確認。");
+      if (pending) warnings.push("金額未填：目前以 0 計算回饋、上限與門檻，補上韓元或實際入帳台幣後會自動重算。");
+      results[rec.id] = {
+        twd: twd,
+        reward: reward,
+        fee: fee,
+        net: reward - fee,
+        pending: pending,
+        parts: parts,
+        warnings: warnings,
+        starEligible: starEligible(rec, twd),
+        diningWinner: !!(winnerByDate[rec.date] && winnerByDate[rec.date].id === rec.id)
+      };
+    });
+    var modesByDate = {};
+    sorted.forEach(function (rec) {
+      var m = richartMode(rec);
+      if (!m) return;
+      modesByDate[rec.date] = modesByDate[rec.date] || {};
+      modesByDate[rec.date][m] = true;
+    });
+    var conflictDates = Object.keys(modesByDate).filter(function (d) {
+      return modesByDate[d].pay && modesByDate[d].travel;
+    });
+    return {
+      sorted: sorted,
+      results: results,
+      pools: pools,
+      winnerByDate: winnerByDate,
+      star: {
+        prior: prior,
+        eligibleCount: eligible.length,
+        total: totalStar,
+        completedGroups: completedGroups,
+        inGroup: totalStar % 5,
+        need: (5 - totalStar % 5) % 5
+      },
+      conflictDates: conflictDates
+    };
+  }
+  function focusPeriod(comp) {
+    var ref = comp.sorted.length ? comp.sorted[comp.sorted.length - 1].date : todayStr();
+    return {
+      month: monthKey(ref),
+      quarter: quarterKey(ref)
+    };
+  }
+  function renderOverview(comp) {
+    var spend = 0,
+      krw = 0,
+      reward = 0,
+      fee = 0,
+      pending = 0;
+    comp.sorted.forEach(function (rec) {
+      var r = comp.results[rec.id];
+      spend += r.twd;
+      krw += Number(rec.krw || 0);
+      reward += r.reward;
+      fee += r.fee;
+      if (r.pending) pending++;
+    });
+    var net = reward - fee;
+    $("ovNet").textContent = fmtNT(net);
+    $("ovNetRate").textContent = comp.sorted.length ? "淨回饋率 " + fmtPct(spend ? net / spend * 100 : 0) + " · " + comp.sorted.length + " 筆" : "尚無紀錄，先記第一筆";
+    $("ovSpend").textContent = fmtNT(spend);
+    $("ovSpendKrw").textContent = fmtKRW(krw) + " · " + comp.sorted.length + " 筆" + (pending ? " · " + pending + " 筆金額未填" : "");
+    $("ovReward").textContent = fmtNT(reward);
+    $("ovFee").textContent = "海外手續費 " + fmtNT(fee);
+    $("starProgressTop").textContent = comp.star.inGroup + "/5";
+    $("starNeedTop").textContent = comp.star.need === 0 ? "0（已成組，下一組重新集）" : comp.star.need;
+  }
+  function capCard(title, color, period, remainText, used, cap, detail) {
+    var pct = cap ? Math.min(100, used / cap * 100) : 0;
+    return '<div class="cap"><h3><span class="card-dot" style="background:' + color + '"></span>' + esc(title) + '</h3>' + '<div class="period">' + esc(period) + '</div>' + '<div class="remain">' + esc(remainText) + '</div>' + '<div class="bar"><i class="' + (pct >= 85 ? "hot" : "") + '" style="width:' + pct + '%"></i></div>' + '<div class="detail">' + detail + '</div></div>';
+  }
+  function renderCaps(comp) {
+    var fp = focusPeriod(comp);
+    $("capsPeriod").textContent = "以 " + fp.month + "（" + fp.quarter + "）計算";
+    var dbsUsed = comp.pools.dbsKorea[fp.month] || 0;
+    var dbsRemain = Math.max(0, 600 - dbsUsed);
+    var dineUsed = comp.pools.dbsDining[fp.month] || 0;
+    var dineRemain = Math.max(0, 1000 - dineUsed);
+    var fubUsed = comp.pools.fubon[fp.quarter] || 0;
+    var fubRemain = Math.max(0, 1000 - fubUsed);
+    var starUsed = comp.pools.star[fp.month] || 0;
+    var starRemain = Math.max(0, 500 - starUsed);
+    var pips = "";
+    for (var i = 0; i < 5; i++) pips += '<span class="pip' + (i < comp.star.inGroup ? " on" : "") + '"></span>';
+    var starDetail = "出發前已累積 " + comp.star.prior + " 筆 + 本頁合格 " + comp.star.eligibleCount + " 筆，已成組 " + comp.star.completedGroups + " 組" + (comp.star.need > 0 ? "，還差 <b>" + comp.star.need + " 筆</b>滿 NT$888（韓元 ₩37,000 以上）成組。" : "，下一組重新集 5 筆。") + "<br>本月集刷回饋已用 " + fmtNT(starUsed) + " / NT$500，剩 " + fmtNT(starRemain) + "。";
+    __tunnel.setInnerHTML($("capGrid"), capCard("星展韓國實體加碼 4%", "var(--dbs)", fp.month + " · 月上限 600 點", "剩 " + Math.round(dbsRemain) + " 點", dbsUsed, 600, "已用 " + Math.round(dbsUsed) + " 點，還能刷約 <b>" + fmtNT(dbsRemain / 0.04) + "</b> 用完加碼；用完後星展只剩基本 1%（餐飲、集刷另計）。") + capCard("星展海外餐飲 +10%", "var(--dbs)", fp.month + " · 每日最高一筆，單日 NT$300／月 NT$1,000", "剩 " + fmtNT(dineRemain), dineUsed, 1000, "已用 " + fmtNT(dineUsed) + "。每天挑金額最高、獨立店面的那餐刷星展，百貨美食街不算餐飲。") + '<div class="cap"><h3><span class="card-dot" style="background:var(--dbs)"></span>星展星願集刷 +2%</h3>' + '<div class="period">每 5 筆滿 NT$888 成組 · 月上限 NT$500</div>' + '<div class="remain">進度 ' + comp.star.inGroup + '/5</div>' + '<div class="pips">' + pips + '</div>' + '<div class="detail">' + starDetail + '</div></div>' + capCard("富邦 J 卡實體加碼 3%", "var(--fubon)", fp.quarter + " · 季上限 NT$1,000", "剩 " + fmtNT(fubRemain), fubUsed, 1000, "已用 " + fmtNT(fubUsed) + "，還能刷約 <b>" + fmtNT(fubRemain / 0.03) + "</b> 用完加碼（每筆入帳須滿 NT$1,000，韓元 ₩42,000 以上）。") + capCard("台新 Richart", "var(--richart)", "玩旅刷 3.3%／Pay著刷 3.8%", "無上限", 0, 0, "星展加碼用完後的小額備選；GS25、DAISO 用台新 Pay+ 切 Pay著刷 3.8% 免手續費。同日兩種方案只能選一。") + capCard("永豐 DAWHO 大大", "var(--sinopac)", "海外基本 2%", "無上限", 0, 0, "備用卡，其他卡上限都用完或不適用時再刷。"), "innerHTML");
+  }
+  function renderByCard(comp) {
+    var agg = {};
+    Object.keys(CARDS).forEach(function (k) {
+      agg[k] = {
+        n: 0,
+        spend: 0,
+        reward: 0,
+        fee: 0
+      };
+    });
+    comp.sorted.forEach(function (rec) {
+      var r = comp.results[rec.id],
+        a = agg[rec.card];
+      if (!a) return;
+      a.n++;
+      a.spend += r.twd;
+      a.reward += r.reward;
+      a.fee += r.fee;
+    });
+    __tunnel.setInnerHTML($("sumGrid"), Object.keys(CARDS).map(function (k) {
+      var a = agg[k];
+      return '<div class="sum"><h3><span class="card-dot" style="background:' + CARDS[k].color + '"></span>' + CARDS[k].name + '</h3>' + '<dl><dt>筆數</dt><dd>' + a.n + ' 筆</dd>' + '<dt>累積消費</dt><dd>' + fmtNT(a.spend) + '</dd>' + '<dt>預估回饋</dt><dd>' + fmtNT(a.reward) + '</dd>' + '<dt>手續費</dt><dd>−' + fmtNT(a.fee) + '</dd>' + '<dt>淨回饋</dt><dd>' + fmtNT(a.reward - a.fee) + '</dd></dl></div>';
+    }).join(""), "innerHTML");
+  }
+  function renderRecords(comp) {
+    var q = ($("searchBox").value || "").trim().toLowerCase();
+    var fc = $("filterCard").value;
+    var list = comp.sorted.slice().reverse().filter(function (rec) {
+      if (fc && rec.card !== fc) return false;
+      if (q && (rec.store + " " + (rec.note || "")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $("recCount").textContent = comp.sorted.length ? "共 " + comp.sorted.length + " 筆" : "";
+    var warn = $("richartWarn");
+    if (comp.conflictDates.length) {
+      warn.textContent = "注意：" + comp.conflictDates.join("、") + " 同一天同時用了 Richart 玩旅刷與 Pay著刷，同日只能選一方案，其中一種的回饋可能不成立，請確認當天切換的是哪個方案。";
+      warn.className = "alert warn show";
+    } else {
+      warn.className = "alert warn";
+      warn.textContent = "";
+    }
+    if (!comp.sorted.length) {
+      __tunnel.setInnerHTML($("recordList"), '<div class="empty"><b>還沒有紀錄</b>刷完第一筆就記下來，總覽、上限與下一筆建議會即時更新。</div>', "innerHTML");
+      return;
+    }
+    if (!list.length) {
+      __tunnel.setInnerHTML($("recordList"), '<div class="empty"><b>找不到符合的紀錄</b>換個關鍵字或卡片篩選試試。</div>', "innerHTML");
+      return;
+    }
+    var html = "",
+      curDate = null;
+    var dayTotals = {};
+    list.forEach(function (rec) {
+      var r = comp.results[rec.id];
+      dayTotals[rec.date] = dayTotals[rec.date] || {
+        spend: 0,
+        net: 0
+      };
+      dayTotals[rec.date].spend += r.twd;
+      dayTotals[rec.date].net += r.net;
+    });
+    list.forEach(function (rec) {
+      var r = comp.results[rec.id];
+      if (rec.date !== curDate) {
+        curDate = rec.date;
+        var dt = dayTotals[curDate];
+        html += '<div class="day-head">' + esc(curDate) + '<span>當日消費 ' + fmtNT(dt.spend) + ' · 淨回饋 ' + fmtNT(dt.net) + '</span></div>';
+      }
+      var actual = rec.twdActual != null && rec.twdActual !== "";
+      var hasKrw = rec.krw != null && rec.krw !== "" && Number(rec.krw) > 0;
+      var amtMain = hasKrw ? fmtKRW(rec.krw) : actual ? "韓元未填" : "金額未填";
+      var amtSub = actual ? "入帳 " + fmtNT(r.twd) : hasKrw ? "約 " + fmtNT(r.twd) : "之後按編輯補金額";
+      html += '<article class="rec" style="border-left-color:' + CARDS[rec.card].color + '">' + '<div class="rec-top"><span class="card-dot" style="background:' + CARDS[rec.card].color + '"></span>' + '<span class="rec-store">' + esc(rec.store) + '</span>' + '<span class="rec-amt"><span class="krw">' + amtMain + '</span><br><span class="twd">' + amtSub + '</span></span></div>' + '<div class="tags">' + '<span class="tag">' + CARDS[rec.card].name + '</span>' + '<span class="tag">' + CATS[rec.category] + '</span>' + '<span class="tag">' + PAYS[rec.pay] + '</span>' + '<span class="tag">' + (rec.korea ? "韓國實體店面" : "非實體店面") + '</span>' + (r.diningWinner ? '<span class="tag reward">當日餐飲最高</span>' : "") + (r.starEligible ? '<span class="tag reward">星願合格</span>' : "") + (!hasKrw ? '<span class="tag fee">' + (actual ? "韓元未填" : "待補金額") + '</span>' : "") + (r.pending ? "" : '<span class="tag reward">回饋 ' + fmtNT(r.reward) + '</span>' + '<span class="tag fee">手續費 −' + fmtNT(r.fee) + '</span>' + '<span class="tag net">淨 ' + fmtNT(r.net) + '</span>') + '</div>' + (r.pending ? "" : '<ul class="rec-parts">' + r.parts.map(function (p) {
+        return "<li>" + esc(p.label) + "：" + fmtNT(p.amount) + "</li>";
+      }).join("") + '</ul>') + r.warnings.map(function (w) {
+        return '<p class="rec-warn">' + esc(w) + '</p>';
+      }).join("") + (rec.note ? '<p class="rec-note">備註：' + esc(rec.note) + '</p>' : "") + '<div class="rec-actions">' + '<button type="button" class="btn small ghost" data-edit="' + rec.id + '">編輯</button>' + '<button type="button" class="btn small ' + (deleteArmId === rec.id ? "danger" : "ghost") + '" data-del="' + rec.id + '">' + (deleteArmId === rec.id ? "確定刪除？再按一次" : "刪除") + '</button>' + '</div></article>';
+    });
+    __tunnel.setInnerHTML($("recordList"), html, "innerHTML");
+  }
+  function calcHypothetical(comp) {
+    var krw = Number($("calcKrw").value || 0);
+    var twd = krw * state.settings.rate;
+    var cat = $("calcCategory").value,
+      pay = $("calcPay").value;
+    var date = $("calcDate").value || todayStr();
+    var korea = $("calcKorea").checked;
+    var store = $("calcStore").value || "";
+    var s = state.settings;
+    __tunnel.setInnerHTML($("calcTwdPreview"), krw > 0 ? "約 <b>" + fmtNT(twd) + "</b>（匯率 1 韓元 = " + s.rate + " 台幣）" + (krw >= 42000 ? " · 已達 J 卡 ₩42,000 緩衝門檻" : krw >= 37000 ? " · 已達星願 ₩37,000 門檻，未達 J 卡 ₩42,000" : "") : "輸入金額後即時排名", "innerHTML");
+    var fpM = monthKey(date),
+      fpQ = quarterKey(date);
+    var dbsRemain = Math.max(0, 600 - (comp.pools.dbsKorea[fpM] || 0));
+    var dineRemain = Math.max(0, 1000 - (comp.pools.dbsDining[fpM] || 0));
+    var fubRemain = Math.max(0, 1000 - (comp.pools.fubon[fpQ] || 0));
+    var starRemain = Math.max(0, 500 - (comp.pools.star[fpM] || 0));
+    var existingWinner = comp.winnerByDate[date];
+    var richartModesToday = {};
+    comp.sorted.forEach(function (rec) {
+      if (rec.date !== date) return;
+      var m = richartMode(rec);
+      if (m) richartModesToday[m] = true;
+    });
+    var out = [];
+    (function () {
+      var parts = [],
+        reward = 0,
+        fee = twd * 0.015,
+        altNet = null;
+      if (pay === "taipay") {
+        out.push({
+          card: "dbs",
+          na: true,
+          parts: ["台新 Pay+ 只能搭配 Richart"]
+        });
+        return;
+      }
+      if (cat === "medical") {
+        parts.push("醫療／繳費為排除項目：0 回饋，也不算星願集刷");
+        out.push({
+          card: "dbs",
+          reward: 0,
+          fee: fee,
+          net: -fee,
+          parts: parts
+        });
+        return;
+      }
+      reward += twd * 0.01;
+      parts.push("基本 1%：" + fmtNT(twd * 0.01));
+      if (korea && (pay === "physical" || pay === "apple" || pay === "samsung")) {
+        var got = Math.min(twd * 0.04, dbsRemain);
+        reward += got;
+        parts.push("韓國實體加碼 4%：" + fmtNT(got) + (got < twd * 0.04 - 0.5 ? "（月上限剩 " + Math.round(dbsRemain) + " 點，已截斷）" : ""));
+      } else {
+        parts.push("無韓國實體加碼（要實體店面刷實體卡／Apple Pay／Samsung Pay）");
+      }
+      if (cat === "dining") {
+        if (s.dining && korea && (pay === "physical" || pay === "apple" || pay === "samsung")) {
+          if (!existingWinner || twd > existingWinner.twd) {
+            var dgot = Math.min(twd * 0.10, 300, dineRemain);
+            reward += dgot;
+            parts.push("海外餐飲每日最高 +10%：" + fmtNT(dgot) + "（單日上限 NT$300；百貨美食街 MCC 不算餐飲）");
+          } else {
+            parts.push("當日已有更高的星展餐飲（約 " + fmtNT(existingWinner.twd) + "），這筆拿不到餐飲 +10%");
+          }
+        } else {
+          parts.push("餐飲 +10% 需實體店面刷實體卡／感應支付，LINE Pay 拿不到");
+        }
+      }
+      if (s.star && twd >= 888) {
+        var sgot = Math.min(twd * 0.02, starRemain);
+        altNet = reward - fee;
+        reward += sgot;
+        var after = comp.star.inGroup + 1;
+        parts.push("星願集刷 +2%：" + fmtNT(sgot) + "（成組後才有；這筆後進度 " + (after >= 5 ? "5/5 成組，會解鎖同組其他筆" : after + "/5") + "）");
+      } else if (s.star) {
+        parts.push("未達星願集刷 NT$888 門檻（韓元 ₩37,000 以上）");
+      }
+      parts.push("海外手續費 1.5%：−" + fmtNT(fee));
+      out.push({
+        card: "dbs",
+        reward: reward,
+        fee: fee,
+        net: reward - fee,
+        altNet: altNet,
+        parts: parts
+      });
+    })();
+    (function () {
+      var parts = [],
+        reward = twd * 0.03,
+        fee = twd * 0.015;
+      if (pay === "taipay") {
+        out.push({
+          card: "fubon",
+          na: true,
+          parts: ["台新 Pay+ 只能搭配 Richart"]
+        });
+        return;
+      }
+      parts.push("日韓泰基本 3%：" + fmtNT(twd * 0.03));
+      if (s.fubonBonus && korea && pay === "physical" && twd >= 1000) {
+        var got = Math.min(twd * 0.03, fubRemain);
+        reward += got;
+        parts.push("實體滿 NT$1,000 加碼 3%：" + fmtNT(got) + (got < twd * 0.03 - 0.5 ? "（季上限剩 " + fmtNT(fubRemain) + "，已截斷）" : ""));
+        if (krw < 42000) parts.push("注意：韓元未達 ₩42,000，JCB 請款日匯率下滑可能讓入帳掉到 NT$1,000 以下、加碼消失");
+      } else if (!s.fubonBonus) {
+        parts.push("Q4 加碼未登錄（設定中已關閉），只有基本 3%");
+      } else if (twd < 1000) {
+        parts.push("未達單筆 NT$1,000，無加碼（韓元 ₩42,000 以上較保險）");
+      } else {
+        parts.push("加碼要韓國實體店面刷實體卡，電子支付／線上無加碼");
+      }
+      parts.push("海外手續費 1.5%：−" + fmtNT(fee) + "（JCB 請款日匯率，金額為預估）");
+      out.push({
+        card: "fubon",
+        reward: reward,
+        fee: fee,
+        net: reward - fee,
+        parts: parts
+      });
+    })();
+    (function () {
+      var parts = [],
+        reward = 0,
+        fee = twd * 0.015;
+      if (pay === "taipay") {
+        var fake = {
+          card: "richart",
+          pay: "taipay",
+          category: cat,
+          store: store
+        };
+        if (isTaipayEligible(fake)) {
+          reward = twd * 0.038;
+          fee = 0;
+          parts.push("台新 Pay+ Pay著刷 3.8%，免海外手續費：" + fmtNT(reward));
+          if (richartModesToday.travel) parts.push("警告：今天已用玩旅刷，同日只能選一方案，先確認 App 切換的是 Pay著刷");
+        } else {
+          parts.push("Pay著刷 3.8% 限 GS25、DAISO 等合作通路，這個類別／店家不符合，估算不列入");
+          out.push({
+            card: "richart",
+            reward: 0,
+            fee: fee,
+            net: -fee,
+            parts: parts
+          });
+          return;
+        }
+      } else if (pay === "linepay") {
+        parts.push("LINE Pay 不算玩旅刷，估算 0 回饋");
+        parts.push("海外手續費 1.5%：−" + fmtNT(fee));
+        out.push({
+          card: "richart",
+          reward: 0,
+          fee: fee,
+          net: -fee,
+          parts: parts
+        });
+        return;
+      } else {
+        reward = twd * 0.033;
+        parts.push("玩旅刷海外 3.3%：" + fmtNT(reward));
+        if (richartModesToday.pay) parts.push("警告：今天已用 Pay著刷，同日只能選一方案，先確認 App 切換的是玩旅刷");
+        parts.push("海外手續費 1.5%：−" + fmtNT(fee));
+      }
+      out.push({
+        card: "richart",
+        reward: reward,
+        fee: fee,
+        net: reward - fee,
+        parts: parts
+      });
+    })();
+    (function () {
+      if (pay === "taipay") {
+        out.push({
+          card: "sinopac",
+          na: true,
+          parts: ["台新 Pay+ 只能搭配 Richart"]
+        });
+        return;
+      }
+      var reward = twd * 0.02,
+        fee = twd * 0.015;
+      out.push({
+        card: "sinopac",
+        reward: reward,
+        fee: fee,
+        net: reward - fee,
+        parts: ["海外基本 2%：" + fmtNT(reward), "海外手續費 1.5%：−" + fmtNT(fee)]
+      });
+    })();
+    out.sort(function (a, b) {
+      if (a.na && !b.na) return 1;
+      if (!a.na && b.na) return -1;
+      return (b.net || 0) - (a.net || 0);
+    });
+    var top = out.filter(function (o) {
+      return !o.na;
+    })[0];
+    __tunnel.setInnerHTML($("calcReco"), krw > 0 && top ? "這筆刷 <b>" + CARDS[top.card].name + "</b>，預估淨回饋 " + fmtNT(top.net) + "（淨回饋率 " + fmtPct(twd ? top.net / twd * 100 : 0) + "）" : "輸入金額看排名", "innerHTML");
+    __tunnel.setInnerHTML($("calcRank"), out.map(function (o, i) {
+      var head = '<div class="rank-head"><span class="rank-no">' + (i + 1) + '</span>' + '<span class="card-dot" style="background:' + CARDS[o.card].color + '"></span>' + '<span class="rank-name">' + CARDS[o.card].name + '</span>';
+      if (o.na) {
+        return '<div class="rank na">' + head + '<span class="rank-net"><span class="n">不適用</span></span></div>' + '<ul class="rank-parts">' + o.parts.map(function (p) {
+          return "<li>" + esc(p) + "</li>";
+        }).join("") + '</ul></div>';
+      }
+      return '<div class="rank' + (i === 0 ? " top" : "") + '">' + head + '<span class="rank-net"><span class="n">' + fmtNT(o.net) + '</span><br><span class="p">淨回饋率 ' + fmtPct(twd ? o.net / twd * 100 : 0) + '</span></span></div>' + '<ul class="rank-parts">' + o.parts.map(function (p) {
+        var warn = /警告|注意|拿不到|不符合|不算|無加碼|未達|排除/.test(p);
+        return '<li' + (warn ? ' class="warn-li"' : "") + '>' + esc(p) + '</li>';
+      }).join("") + (o.altNet != null ? '<li>若星願未集滿成組，這筆淨回饋為 ' + fmtNT(o.altNet) + '</li>' : "") + '</ul></div>';
+    }).join(""), "innerHTML");
+  }
+  function formPreview() {
+    var krw = Number($("fKrw").value || 0);
+    var actual = $("fTwdActual").value;
+    __tunnel.setInnerHTML($("fTwdPreview"), krw > 0 ? "約 <b>" + fmtNT(krw * state.settings.rate) + "</b>" + (actual !== "" ? "，將以入帳 " + fmtNT(Number(actual)) + " 計算" : "") + (krw >= 42000 ? " · 達 J 卡門檻" : krw >= 37000 ? " · 達星願門檻" : "") : actual !== "" && Number(actual) > 0 ? "韓元未填，將以入帳 <b>" + fmtNT(Number(actual)) + "</b> 計算" : "", "innerHTML");
+    var warn = $("formWarn"),
+      msgs = [];
+    if ($("fCategory").value === "medical" && $("fCard").value === "dbs") msgs.push("醫療／繳費刷星展是 0 回饋，也不算星願集刷合格交易，建議改刷其他卡。");
+    if ($("fPay").value === "linepay") msgs.push("LINE Pay：星展只剩基本 1%（餐飲 +10% 拿不到）、Richart 玩旅刷不算，這趟建議不用。");
+    if ($("fPay").value === "taipay" && $("fCard").value !== "richart") msgs.push("台新 Pay+ 只能搭配 Richart。");
+    if (msgs.length) {
+      warn.textContent = msgs.join(" ");
+      warn.className = "alert bad show";
+    } else {
+      warn.className = "alert bad";
+      warn.textContent = "";
+    }
+  }
+  function resetForm() {
+    editingId = null;
+    $("recForm").reset();
+    $("fDate").value = todayStr();
+    $("fKorea").checked = true;
+    $("formTitle").textContent = "記一筆";
+    $("submitBtn").textContent = "加入紀錄";
+    __tunnel.setStyle($("cancelEditBtn"), "display", "none");
+    formPreview();
+  }
+  function startEdit(id) {
+    var rec = state.records.find(function (r) {
+      return r.id === id;
+    });
+    if (!rec) return;
+    editingId = id;
+    $("fDate").value = rec.date;
+    $("fStore").value = rec.store;
+    $("fKrw").value = rec.krw == null ? "" : rec.krw;
+    $("fTwdActual").value = rec.twdActual == null ? "" : rec.twdActual;
+    $("fCategory").value = rec.category;
+    $("fCard").value = rec.card;
+    $("fPay").value = rec.pay;
+    $("fKorea").checked = !!rec.korea;
+    $("fNote").value = rec.note || "";
+    $("formTitle").textContent = "編輯紀錄";
+    $("submitBtn").textContent = "儲存修改";
+    __tunnel.setStyle($("cancelEditBtn"), "display", "");
+    formPreview();
+    document.getElementById("add").scrollIntoView({
+      behavior: "smooth"
+    });
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      t.className = "toast";
+    }, 3200);
+  }
+  function download(name, content, type) {
+    var blob = new Blob([content], {
+      type: type
+    });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    __tunnel.setUrlProp(a, "href", url);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 2000);
+  }
+  function signature(rec) {
+    return [rec.date, rec.store, rec.category, rec.krw, rec.twdActual, rec.card, rec.pay, rec.korea, rec.note || ""].join("|");
+  }
+  function render() {
+    var comp = computeAll();
+    renderOverview(comp);
+    renderCaps(comp);
+    renderByCard(comp);
+    renderRecords(comp);
+    calcHypothetical(comp);
+    formPreview();
+  }
+  function syncSettingsInputs() {
+    $("setRate").value = state.settings.rate;
+    $("setPrior").value = state.settings.priorStar;
+    $("setDining").checked = !!state.settings.dining;
+    $("setStar").checked = !!state.settings.star;
+    $("setFubon").checked = !!state.settings.fubonBonus;
+  }
+  $("recForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var krwRaw = $("fKrw").value.trim();
+    var krw = krwRaw === "" ? null : Number(krwRaw);
+    if (krw !== null && (!isFinite(krw) || krw <= 0)) {
+      toast("韓元金額請填大於 0，或留空先記錄");
+      return;
+    }
+    var actualRaw = $("fTwdActual").value;
+    if (actualRaw !== "" && (!isFinite(Number(actualRaw)) || Number(actualRaw) <= 0)) {
+      toast("實際入帳台幣請填大於 0，或留空");
+      return;
+    }
+    var data = {
+      date: $("fDate").value || todayStr(),
+      store: $("fStore").value.trim() || "（未填店家）",
+      krw: krw,
+      twdActual: actualRaw === "" ? null : Number(actualRaw),
+      category: $("fCategory").value,
+      card: $("fCard").value,
+      pay: $("fPay").value,
+      korea: $("fKorea").checked,
+      note: $("fNote").value.trim()
+    };
+    if (editingId) {
+      var rec = state.records.find(function (r) {
+        return r.id === editingId;
+      });
+      if (rec) Object.assign(rec, data);
+      toast("已儲存修改");
+    } else {
+      data.id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      data.createdAt = Date.now();
+      state.records.push(data);
+      toast("已加入：" + data.store + (data.krw != null ? " " + fmtKRW(data.krw) : data.twdActual != null ? " 入帳 " + fmtNT(data.twdActual) : "（金額未填，之後編輯補上）"));
+    }
+    save();
+    resetForm();
+    render();
+  });
+  $("cancelEditBtn").addEventListener("click", resetForm);
+  ["fKrw", "fTwdActual", "fCategory", "fCard", "fPay"].forEach(function (id) {
+    $(id).addEventListener("input", formPreview);
+    $(id).addEventListener("change", formPreview);
+  });
+  $("fPay").addEventListener("change", function () {
+    if ($("fPay").value === "taipay") $("fCard").value = "richart";
+    formPreview();
+  });
+  $("recordList").addEventListener("click", function (e) {
+    var editBtn = e.target.closest("[data-edit]");
+    var delBtn = e.target.closest("[data-del]");
+    if (editBtn) {
+      deleteArmId = null;
+      startEdit(editBtn.getAttribute("data-edit"));
+      return;
+    }
+    if (delBtn) {
+      var id = delBtn.getAttribute("data-del");
+      if (deleteArmId === id) {
+        state.records = state.records.filter(function (r) {
+          return r.id !== id;
+        });
+        deleteArmId = null;
+        if (editingId === id) resetForm();
+        save();
+        render();
+        toast("已刪除該筆紀錄");
+      } else {
+        deleteArmId = id;
+        render();
+        setTimeout(function () {
+          if (deleteArmId === id) {
+            deleteArmId = null;
+            render();
+          }
+        }, 4000);
+      }
+    }
+  });
+  $("searchBox").addEventListener("input", render);
+  $("filterCard").addEventListener("change", render);
+  ["calcKrw", "calcCategory", "calcPay", "calcDate", "calcStore", "calcKorea"].forEach(function (id) {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  document.querySelectorAll(".chip-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      $("calcKrw").value = btn.getAttribute("data-amt");
+      render();
+    });
+  });
+  function settingsChanged() {
+    var rate = Number($("setRate").value);
+    if (isFinite(rate) && rate > 0) state.settings.rate = rate;
+    var prior = parseInt($("setPrior").value, 10);
+    if (isFinite(prior)) state.settings.priorStar = Math.max(0, Math.min(4, prior));
+    state.settings.dining = $("setDining").checked;
+    state.settings.star = $("setStar").checked;
+    state.settings.fubonBonus = $("setFubon").checked;
+    save();
+    render();
+  }
+  ["setRate", "setPrior", "setDining", "setStar", "setFubon"].forEach(function (id) {
+    $(id).addEventListener("input", settingsChanged);
+    $(id).addEventListener("change", settingsChanged);
+  });
+  $("exportBtn").addEventListener("click", function () {
+    var payload = {
+      app: "korea-card-rewards",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: state.settings,
+      records: state.records
+    };
+    download("korea-card-backup-" + todayStr() + ".json", JSON.stringify(payload, null, 2), "application/json");
+    toast("已匯出 " + state.records.length + " 筆紀錄的 JSON 備份");
+  });
+  $("importBtn").addEventListener("click", function () {
+    $("importFile").click();
+  });
+  $("importFile").addEventListener("change", function () {
+    var file = $("importFile").files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var incoming = Array.isArray(data) ? data : data.records;
+        if (!Array.isArray(incoming)) throw new Error("格式不符");
+        var ids = {},
+          sigs = {};
+        state.records.forEach(function (r) {
+          ids[r.id] = true;
+          sigs[signature(r)] = true;
+        });
+        var added = 0,
+          skipped = 0;
+        incoming.forEach(function (r) {
+          var krwVal = r && (r.krw == null || r.krw === "") ? null : Number(r && r.krw);
+          if (!r || !r.date || krwVal !== null && !isFinite(krwVal)) {
+            skipped++;
+            return;
+          }
+          var rec = {
+            id: r.id || "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+            date: r.date,
+            store: String(r.store || "（未填店家）"),
+            krw: krwVal,
+            twdActual: r.twdActual == null || r.twdActual === "" ? null : Number(r.twdActual),
+            category: CATS[r.category] ? r.category : "other",
+            card: CARDS[r.card] ? r.card : "dbs",
+            pay: PAYS[r.pay] ? r.pay : "physical",
+            korea: r.korea !== false,
+            note: String(r.note || ""),
+            createdAt: r.createdAt || Date.now()
+          };
+          if (ids[rec.id] || sigs[signature(rec)]) {
+            skipped++;
+            return;
+          }
+          ids[rec.id] = true;
+          sigs[signature(rec)] = true;
+          state.records.push(rec);
+          added++;
+        });
+        save();
+        render();
+        toast("匯入完成：新增 " + added + " 筆，略過重複／無效 " + skipped + " 筆（未覆寫既有紀錄）");
+      } catch (err) {
+        toast("匯入失敗：檔案不是有效的備份 JSON");
+      }
+      $("importFile").value = "";
+    };
+    reader.readAsText(file);
+  });
+  $("clearBtn").addEventListener("click", function () {
+    if (!clearArmed) {
+      clearArmed = true;
+      $("clearBtn").textContent = "確定清除全部紀錄？再按一次";
+      setTimeout(function () {
+        clearArmed = false;
+        $("clearBtn").textContent = "清除全部紀錄";
+      }, 4000);
+      return;
+    }
+    state.records = [];
+    clearArmed = false;
+    $("clearBtn").textContent = "清除全部紀錄";
+    save();
+    resetForm();
+    render();
+    toast("已清除全部紀錄（設定保留）");
+  });
+  $("downloadHtmlBtn").addEventListener("click", function () {
+    var clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll("[data-dynamic]").forEach(function (el) {
+      __tunnel.setInnerHTML(el, "", "innerHTML");
+    });
+    clone.querySelectorAll("input,textarea").forEach(function (el) {
+      el.removeAttribute("value");
+      el.removeAttribute("checked");
+      if (el.tagName === "TEXTAREA") el.textContent = "";
+    });
+    clone.querySelectorAll("option").forEach(function (el) {
+      el.removeAttribute("selected");
+    });
+    var toastEl = clone.querySelector("#toast");
+    if (toastEl) {
+      toastEl.textContent = "";
+      toastEl.className = "toast";
+    }
+    var resets = {
+      ovNet: "NT$0",
+      ovNetRate: "尚無紀錄",
+      ovSpend: "NT$0",
+      ovSpendKrw: "₩0 · 0 筆",
+      ovReward: "NT$0",
+      ovFee: "手續費 NT$0",
+      starProgressTop: "2/5",
+      starNeedTop: "3"
+    };
+    Object.keys(resets).forEach(function (id) {
+      var el = clone.querySelector("#" + id);
+      if (el) el.textContent = resets[id];
+    });
+    var html = "<!doctype html>\n" + clone.outerHTML;
+    download("index.html", html, "text/html;charset=utf-8");
+    toast("已下載 index.html，上傳到 GitHub repo 根目錄即可");
+  });
+  $("calcDate").value = todayStr();
+  $("fDate").value = todayStr();
+  if (!$("calcKrw").value) $("calcKrw").value = 50000;
+  $("calcCategory").value = "shopping";
+  $("fCategory").value = "shopping";
+  $("calcKorea").checked = true;
+  $("fKorea").checked = true;
+  syncSettingsInputs();
+  render();
+})();</script>
+
+
+</body></html>
